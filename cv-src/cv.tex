@@ -1,0 +1,126 @@
+%-------------------------
+% Resume in LaTeX
+% Author : Athul Krishna A
+% Compiles with pdfLaTeX (Overleaf default) or XeLaTeX/Tectonic.
+%-------------------------
+
+\documentclass[letterpaper,10pt]{article}
+\usepackage[margin=0.5in,top=0.35in,bottom=0.3in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+
+% Machine-readable text for ATS parsers (pdfLaTeX only)
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+\urlstyle{same}
+\definecolor{rule}{gray}{0.35}
+\linespread{0.92}
+
+% Section headings: small caps, rule underneath, tight spacing
+\titleformat{\section}{\normalsize\scshape\bfseries\raggedright}{}{0em}{}[\vspace{-2pt}{\color{rule}\titlerule}]
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+
+% Bullet lists
+\setlist[itemize]{leftmargin=0.16in, itemsep=0pt, parsep=0pt, topsep=1pt, label=\textbullet}
+\newcommand{\resumeItem}[1]{\item #1}
+\newenvironment{bullets}{\begin{itemize}}{\end{itemize}}
+
+% Company / role heading: company and dates on one line, role and location below
+\newcommand{\resumeHeading}[4]{%
+  \begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & \small #2 \\
+    \small\textit{#3} & \small\textit{#4} \\
+  \end{tabular*}\vspace{-1pt}%
+}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+  {\LARGE\bfseries Athul Krishna A}\\[3pt]
+  \small
+
+  \href{mailto:athulkrishna8781@gmail.com}{athulkrishna8781@gmail.com} $\cdot$
+  \href{https://www.linkedin.com/in/athul-krishna-a-826146238/}{linkedin.com/in/athul-krishna} $\cdot$
+  \href{https://github.com/AKomplished-bug}{github.com/akomplished-bug} $\cdot$
+  \href{https://athul-krishna-woad.vercel.app}{athul-krishna-woad.vercel.app}
+\end{center}
+\vspace{-10pt}
+
+%-----------SUMMARY-----------
+\section{Summary}
+{I build LLM agents that hold real phone conversations and own them past the model: whether the call connects, what it costs, whether the client gets paid. Took a collections voice agent from 50k to about 1M calls a day, contribute to LiveKit, and run production through skills I taught Claude Code.}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+
+\resumeHeading{Ignosis AI}{June 2026 -- Present}{AI Engineer}{Onsite}
+\begin{bullets}
+  \resumeItem{\textbf{Scaled an LLM voice agent from 50k to about 1M calls a day for 12+ banks and lenders}, and own it end to end: the agent, the Java backend, SIP telephony, AWS, releases and incidents.}
+  \resumeItem{\textbf{Raised collection efficiency 30\% with agentic handoff to humans}: the agent confirms it has the borrower, reserves a free collector, holds the line and hands over with full context.}
+  \resumeItem{\textbf{Built the dialler that carries about 1M calls a day without tripping a carrier or LLM limit}: a Redis scheduler that budgets each carrier's channels and calls per second and each LLM's concurrency, dialling high-priority borrowers first.}
+  \resumeItem{\textbf{Cut telephony spend on calls nobody answers}: an intelligent deterministic system detects voicemail at 96\% accuracy and hangs up within seconds; it also catches screening assistants and IVRs.}
+  \resumeItem{\textbf{Brought p95 response latency down from 3.0\,s to 0.9\,s and cut TTS cost 30\%}: prompts built for a 99\% cache hit rate, scripted lines played from pre-recorded audio instead of live TTS, and STT, LLM and TTS failing over mid-call.}
+  \resumeItem{\textbf{Stopped LLM rate limits from losing call outcomes}: moved every call's post-call analysis into a backend queue capped at 15 concurrent, with retries and alerts; it had been losing up to 2,900 outcomes a day.}
+  \resumeItem{\textbf{Instrumented everything so decisions come from data}: OpenTelemetry metrics for every STT, LLM, TTS and SIP request, the dial funnel and each limiter, per-turn latency traces, on Grafana and Sentry; fixed a 10M-series blow-up crashing the pipeline.}
+  \resumeItem{\textbf{Built metric-based alerting into Slack with an investigation agent}: alerts fire on agent and application metrics (provider errors and fallbacks, latency, SIP failures, workers at capacity), not just server health; the agent reads the related metrics and telemetry and reports which component broke, when it started and the likely cause.}
+  \resumeItem{\textbf{Own incidents across services}: caught a carrier silently dropping a third of a lender's 20k daily calls and recovered the volume; traced a platform outage to a Redis permission gap in a release; made reporting self-heal when a recording never arrives.}
+  \resumeItem{\textbf{Built an agent with one central memory across app, phone and chat that helps banks acquire customers}: a customer can switch channels and it carries on where they left off, fills in app forms with them, asks before money moves.}
+\end{bullets}
+
+\vspace{2pt}
+\resumeHeading{Core Cognitics}{May 2025 -- June 2026}{AI Engineer}{Onsite}
+\begin{bullets}
+  \resumeItem{\textbf{Technical owner for Naseem Healthcare, Burjeel and Microminder}: scoped requirements with their teams, built the agents and took each from first call to go-live and live support.}
+  \resumeItem{Co-led a multi-tenant voice platform on LiveKit and SIP serving 10k+ calls a day in Arabic, Indic and EU languages; \textbf{set up metric-based alerting into Microsoft Teams} on agent and call metrics.}
+\end{bullets}
+
+%-----------HOW I WORK-----------
+\section{How I Work with Claude Code}
+\begin{bullets}
+  \resumeItem{\textbf{Ship through a PM session that runs subagents I wrote in parallel}: an implementer writes the change, a reviewer reads the MR, a sandbox proves it against fake providers and load, a metrics skill adds dashboards and alerts.}
+  \resumeItem{\textbf{Turned how I run production into skills}: trace a call across agent, backend and SIP logs; query Sentry, Grafana and ClickHouse; replay a prompt across models before rollout; bump an image and open its MR.}
+\end{bullets}
+
+%-----------OPEN SOURCE & PROJECTS-----------
+\section{Open Source \& Projects}
+\begin{bullets}
+  \resumeItem{\textbf{livekit/agents}: fixed a crash when tool-call arguments stream in before the tool name (\href{https://github.com/livekit/agents/pull/8249}{\underline{\#8249}}, merged); proposed a worker-at-capacity counter (\href{https://github.com/livekit/agents/pull/6389}{\underline{\#6389}}) and flushing speech to TTS when a tool call starts (\href{https://github.com/livekit/agents/pull/6387}{\underline{\#6387}}).}
+  \resumeItem{\textbf{livekit/python-sdks}: fixed a race between track events and disconnect (\href{https://github.com/livekit/python-sdks/pull/758}{\underline{\#758}}, merged). \textbf{livekit/sip, protocol}: expose the SIP status code of a failed call to agents (\href{https://github.com/livekit/sip/pull/872}{\underline{\#872}}, \href{https://github.com/livekit/protocol/pull/1823}{\underline{\#1823}}).}
+  \resumeItem{\textbf{Disaster Call Center} (\href{https://github.com/AKomplished-bug/DCL_SuperAdmin_Dashboard}{\underline{github}}): disaster-response voice AI call centre: Indic STT/TTS, Llama 3 triage, human takeover.}
+\end{bullets}
+
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+\small
+\begin{tabularx}{\textwidth}{@{}l@{\hspace{8pt}}X@{}}
+  \textbf{AI \& Agents} & LLM agents, tool calling, MCP, agent memory, RAG, evals, prompt caching; OpenAI, Azure, Claude \\
+  \textbf{Voice} & LiveKit Agents, SIP, Deepgram, ElevenLabs, Sarvam, Cartesia, Gemini Live, OpenAI Realtime, Pipecat \\
+  \textbf{Engineering} & Python, TypeScript, Java, SQL; FastAPI, Spring Boot, React; PostgreSQL, Redis, ClickHouse; AWS \\
+  \textbf{Observability} & OpenTelemetry, Grafana, Sentry, ClickHouse; metric alerts into Slack and Microsoft Teams \\
+\end{tabularx}
+\normalsize
+
+%-----------ACHIEVEMENTS & EDUCATION-----------
+\section{Achievements \& Education}
+\begin{bullets}
+  \resumeItem{\textbf{1st place, Spark Venture 2024, INR 1 lakh funding}: built EduLex AI (\href{https://github.com/orgs/edulex/repositories}{\underline{github}}), an AR Android app for dyslexic students with an AI teacher powered by Hume.ai, quiz generation and mini games.}
+\end{bullets}
+\vspace{1pt}
+\resumeHeading{APJ Abdul Kalam Technological University}{Nov 2021 -- June 2025}{B.Tech, Computer Science; ACM ICPC Regionals 2022, top 150 teams}{Kerala, India}
+
+\end{document}

@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Athul Krishna · Voice AI &amp; Realtime Infrastructure Engineer</title>
+<meta name="description" content="Athul Krishna builds the systems that keep voice AI alive at 1,000,000 calls a day: SIP telephony, Redis dial scheduling, sub-800ms turn orchestration, and upstream LiveKit fixes.">
+<link rel="canonical" href="https://athul-krishna-woad.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://athul-krishna-woad.vercel.app/">
+<meta property="og:title" content="Athul Krishna · Voice AI &amp; Realtime Infrastructure Engineer">
+<meta property="og:description" content="Scaling voice AI from 50k to ~1M calls/day, holding &lt;800ms turn latency, cutting TTS spend 45%, and contributing upstream to LiveKit.">
+<meta property="og:image" content="https://athul-krishna-woad.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#080a0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f17'/%3E%3Cg fill='%2338bdf8'%3E%3Crect x='6' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='11.5' y='8' width='3' height='16' rx='1.5' fill='%2334d399'/%3E%3Crect x='17' y='5' width='3' height='22' rx='1.5'/%3E%3Crect x='22.5' y='10' width='3' height='12' rx='1.5' fill='%2334d399'/%3E%3C/g%3E%3C/svg%3E">
+<script>
+document.documentElement.classList.add('js');
+try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Athul Krishna","jobTitle":"Voice AI Engineer","url":"https://athul-krishna-woad.vercel.app/","email":"mailto:athulkrishna8781@gmail.com","sameAs":["https://github.com/AKomplished-bug","https://www.linkedin.com/in/athul-krishna-a-826146238/"]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root {
+  --bg: #080a0f;
+  --surface: #0f131b;
+  --surface-2: #151b26;
+  --surface-3: #1c2433;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f3f6fb;
+  --text: #c2cbd9;
+  --muted: #8491a6;
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.14);
+  --emerald: #34d399;
+  --emerald-dim: rgba(52, 211, 153, 0.14);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245, 158, 11, 0.14);
+  --rose: #fb7185;
+  --rose-dim: rgba(251, 113, 133, 0.14);
+  --violet: #a78bfa;
+  --violet-dim: rgba(167, 139, 250, 0.14);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f7f9fc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --ink: #0f172a;
+  --text: #334155;
+  --muted: #64748b;
+  --accent: #0284c7;
+  --accent-dim: rgba(2, 132, 199, 0.10);
+  --emerald: #059669;
+  --emerald-dim: rgba(5, 150, 105, 0.10);
+  --amber: #d97706;
+  --amber-dim: rgba(217, 119, 6, 0.10);
+  --rose: #e11d48;
+  --rose-dim: rgba(225, 29, 72, 0.10);
+  --violet: #7c3aed;
+  --violet-dim: rgba(124, 58, 237, 0.10);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14.5px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.08), transparent),
+    radial-gradient(ellipse 55% 35% at 85% 10%, rgba(52, 211, 153, 0.05), transparent);
+}
+:root[data-theme="light"] body {
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(2, 132, 199, 0.06), transparent);
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+strong { color: var(--ink); font-weight: 600; }
+code {
+  font: 500 12px var(--mono); background: var(--surface-2); color: var(--ink);
+  padding: 2px 5px; border-radius: 5px; border: 1px solid var(--border);
+}
+
+.skip { position: absolute; left: -999px; top: 8px; z-index: 99; background: var(--accent); color: #051019; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+.skip:focus { left: 12px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-in {
+  max-width: 1160px; margin: 0 auto; padding: 0 24px; height: 56px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--ink); white-space: nowrap; }
+.brand-mark { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border-strong); }
+.brand-mark svg { width: 15px; height: 15px; }
+.brand-sub { font: 400 12.5px var(--mono); color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a { padding: 6px 11px; border-radius: 7px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: color 0.15s, background 0.15s; white-space: nowrap; }
+.nav a:hover { color: var(--ink); background: var(--surface-2); }
+.actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 33px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+  cursor: pointer; transition: border-color 0.15s, background 0.15s; white-space: nowrap;
+}
+.icon-btn { width: 33px; padding: 0; }
+.icon-btn svg, .btn svg { width: 15px; height: 15px; flex: none; }
+.icon-btn:hover, .btn:hover { background: var(--surface-2); border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #04101a; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+:root[data-theme="light"] .btn.primary { color: #ffffff; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 34px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: center; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 999px;
+  background: var(--emerald-dim); border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent);
+  font: 500 11.5px/1 var(--mono); color: var(--emerald); margin-bottom: 14px;
+}
+.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); animation: pulse 2s infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }
+.hero h1 {
+  font-family: var(--display); font-weight: 700; font-size: clamp(30px, 3.8vw, 44px);
+  line-height: 1.08; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance;
+}
+.hero h1 span { color: var(--accent); }
+.hero-sub { margin-top: 12px; font-size: 15.5px; line-height: 1.55; color: var(--text); max-width: 54ch; }
+
+.pillars {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border);
+}
+.pillar { padding-left: 11px; border-left: 2px solid var(--border-strong); }
+.pillar.p-green { border-left-color: var(--emerald); }
+.pillar.p-blue { border-left-color: var(--accent); }
+.pillar.p-violet { border-left-color: var(--violet); }
+.pillar b { display: block; font-family: var(--display); font-size: 22px; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pillar span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.hero-cta .btn { height: 38px; padding: 0 15px; font-size: 13.5px; }
+
+/* ---------- Hero Voice Debugger ---------- */
+.console {
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 13px;
+  overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+}
+:root[data-theme="light"] .console { box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08); }
+.console-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.console-title { display: flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--ink); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.console-title .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); flex: none; }
+.console-title .live-dot.warn { background: var(--amber); }
+.console-head-r { display: flex; align-items: center; gap: 6px; flex: none; }
+.total-pill {
+  font: 600 11.5px/1 var(--mono); padding: 5px 8px; border-radius: 6px; white-space: nowrap;
+  background: var(--emerald-dim); color: var(--emerald); border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent);
+}
+.total-pill.bad { background: var(--amber-dim); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, transparent); }
+.audio-btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; white-space: nowrap;
+  border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface);
+  font: 500 11.5px var(--mono); color: var(--ink); cursor: pointer;
+}
+.audio-btn:hover { border-color: var(--accent); color: var(--accent); }
+.audio-btn.playing { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+.mode-tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  padding: 7px 10px; border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.mode-tab {
+  padding: 6px 4px; border-radius: 6px; border: 1px solid transparent; background: transparent;
+  font: 500 11.5px/1.2 var(--sans); color: var(--muted); cursor: pointer; text-align: center;
+}
+.mode-tab:hover { color: var(--ink); background: var(--surface-2); }
+.mode-tab[aria-selected="true"] { background: var(--surface-2); color: var(--ink); border-color: var(--border-strong); }
+
+.console-body { padding: 12px 14px 14px; display: grid; gap: 11px; }
+.wave-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px 6px; }
+.wave-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font: 400 11px var(--mono); color: var(--muted); }
+.wave-meta span b { color: var(--ink); font-weight: 500; }
+#turnWave { width: 100%; height: 52px; display: block; }
+
+.waterfall { display: grid; gap: 6px; }
+.wf-row { display: grid; grid-template-columns: 104px 1fr 60px; gap: 8px; align-items: center; font: 400 11.5px var(--mono); }
+.wf-name { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-track { position: relative; height: 12px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.wf-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; transition: left 0.35s ease, width 0.35s ease; }
+.wf-ms { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.turn-transcript { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: grid; gap: 5px; font-size: 12px; }
+.t-line { display: grid; grid-template-columns: 50px 1fr; gap: 8px; align-items: baseline; }
+.t-who { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--muted); }
+.t-who.agent { color: var(--accent); }
+.t-who.caller { color: var(--emerald); }
+.t-who.guard { color: var(--amber); }
+.t-msg { color: var(--text); line-height: 1.4; }
+.console-foot { font-size: 12px; line-height: 1.45; color: var(--muted); }
+.console-foot strong { color: var(--ink); }
+
+/* ---------- Workbench Section ---------- */
+.sec { padding: 36px 0; border-top: 1px solid var(--border); }
+.wb-shell {
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden;
+}
+.wb-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.wb-kicker { font: 600 11.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.wb-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.wb-tab {
+  padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+  font: 500 13px var(--sans); color: var(--muted); cursor: pointer; transition: all 0.15s;
+}
+.wb-tab:hover { color: var(--ink); border-color: var(--border-strong); }
+.wb-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #04101a; font-weight: 600; }
+:root[data-theme="light"] .wb-tab[aria-selected="true"] { color: #ffffff; }
+
+.wb-pane { padding: 22px; display: none; }
+.wb-pane.active { display: block; }
+.pane-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.pane-head h2 { font-family: var(--display); font-size: clamp(19px, 2.2vw, 24px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+.pane-head p { font-size: 14px; color: var(--muted); margin-top: 4px; max-width: 66ch; }
+.delta-pill {
+  background: var(--surface-2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; text-align: right;
+}
+.delta-pill b { display: block; font-family: var(--display); font-size: 20px; line-height: 1.1; color: var(--emerald); }
+.delta-pill span { display: block; font: 400 11px var(--mono); color: var(--muted); margin-top: 3px; }
+
+.story-cols { display: grid; grid-template-columns: 1fr 1.05fr; gap: 20px; align-items: start; }
+.facts { display: grid; gap: 10px; }
+.fact { padding: 11px 13px; background: var(--surface-2); border-radius: 9px; border: 1px solid var(--border); }
+.fact dt { font: 600 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 4px; }
+.fact.impact dt { color: var(--emerald); }
+.fact dd { font-size: 13.5px; line-height: 1.5; color: var(--text); }
+
+/* Dialer Sim & Histogram */
+.sim-card { background: var(--bg); border: 1px solid var(--border-strong); border-radius: 11px; padding: 14px; display: grid; gap: 12px; }
+.sim-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.sim-head h3 { font: 600 12.5px var(--mono); color: var(--ink); }
+.seg { display: inline-flex; padding: 3px; background: var(--surface-2); border-radius: 7px; border: 1px solid var(--border); gap: 3px; }
+.seg button { padding: 4px 9px; border-radius: 5px; border: 0; background: transparent; font: 500 11.5px var(--sans); color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+.trunk-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 3px; padding: 8px; background: var(--surface); border-radius: 7px; border: 1px solid var(--border); }
+.trunk-cell { height: 9px; border-radius: 2px; background: var(--surface-3); transition: background 0.2s; }
+.trunk-cell.phantom { background: var(--amber); }
+.trunk-cell.active { background: var(--emerald); }
+.trunk-cell.ringing { background: var(--accent); }
+.sim-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sim-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 9px; }
+.sim-stat span { display: block; font: 400 10.5px var(--mono); color: var(--muted); }
+.sim-stat b { display: block; margin-top: 2px; font: 600 15px var(--mono); color: var(--ink); }
+.sim-stat b.good { color: var(--emerald); }
+.sim-stat b.bad { color: var(--amber); }
+.sim-legend { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font: 400 11px var(--mono); color: var(--muted); }
+.leg-items { display: flex; flex-wrap: wrap; gap: 10px; }
+.leg-items span { display: inline-flex; align-items: center; gap: 5px; }
+.leg-items i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+.hist-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.hist-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 500 11.5px var(--mono); color: var(--muted); }
+.hist-top strong { color: var(--emerald); }
+.hist-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; height: 74px; padding-top: 12px; border-bottom: 1px solid var(--border-strong); position: relative; }
+.hbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+.hbar span { font: 500 10.5px var(--mono); color: var(--ink); }
+.hbar i { display: block; width: 100%; max-width: 44px; border-radius: 3px 3px 0 0; background: var(--accent); opacity: 0.85; }
+.hbar.saved i { background: var(--emerald); opacity: 1; }
+.hist-labels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center; font: 400 10.5px var(--mono); color: var(--muted); }
+.cutoff-line { position: absolute; top: 0; bottom: 0; left: 60%; border-left: 1.5px dashed var(--rose); pointer-events: none; }
+.cutoff-line b { position: absolute; top: 0; left: 5px; font: 500 10px var(--mono); color: var(--rose); white-space: nowrap; }
+
+/* Cost/Latency Calculator */
+.calc-box { background: var(--bg); border: 1px solid var(--border-strong); border-radius: 11px; padding: 14px; display: grid; gap: 12px; }
+.toggle-list { display: grid; gap: 7px; }
+.opt-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+}
+.opt-row.on { border-color: color-mix(in srgb, var(--emerald) 45%, transparent); background: color-mix(in srgb, var(--emerald) 6%, var(--surface)); }
+.opt-info b { display: block; font-size: 13px; color: var(--ink); }
+.opt-info span { display: block; font-size: 11.5px; color: var(--muted); }
+.switch { width: 36px; height: 20px; border-radius: 999px; background: var(--surface-3); position: relative; flex: none; transition: background 0.2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform 0.2s; }
+.opt-row.on .switch { background: var(--emerald); }
+.opt-row.on .switch::after { transform: translateX(16px); background: #04150e; }
+.calc-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.meter { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.meter span { display: block; font: 500 11px var(--mono); color: var(--muted); }
+.meter b { display: block; margin-top: 2px; font-family: var(--display); font-size: 22px; color: var(--emerald); }
+.meter b.warn { color: var(--amber); }
+
+/* OTel Trace */
+.trace-wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: start; }
+.trace-list { display: grid; gap: 6px; }
+.span-btn {
+  width: 100%; text-align: left; padding: 9px 11px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+  cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center;
+}
+.span-btn:hover { border-color: var(--border-strong); }
+.span-btn[aria-selected="true"] { background: var(--accent-dim); border-color: var(--accent); }
+.span-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.span-tag { font: 600 10px/1 var(--mono); padding: 4px 6px; border-radius: 4px; background: var(--surface); color: var(--accent); border: 1px solid var(--border); flex: none; }
+.span-tag.warn { color: var(--amber); }
+.span-tag.good { color: var(--emerald); }
+.span-name { font: 500 13px var(--sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.span-delta { font: 500 11.5px var(--mono); color: var(--emerald); white-space: nowrap; }
+.trace-detail { background: var(--bg); border: 1px solid var(--border-strong); border-radius: 11px; padding: 16px; display: grid; gap: 11px; min-height: 245px; align-content: start; }
+.td-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+.td-head h3 { font-family: var(--display); font-size: 16px; color: var(--ink); }
+.td-badge { font: 500 11px var(--mono); color: var(--emerald); background: var(--emerald-dim); padding: 4px 7px; border-radius: 5px; white-space: nowrap; }
+.td-body { font-size: 13.5px; line-height: 1.55; color: var(--text); }
+.td-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.td-kv { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; }
+.td-kv span { display: block; font: 400 10.5px var(--mono); color: var(--muted); }
+.td-kv b { display: block; margin-top: 2px; font: 600 13px var(--mono); color: var(--ink); }
+
+/* Field Notes inside Tab 4 */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.f-btn { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-2); font: 500 12px var(--sans); color: var(--muted); cursor: pointer; }
+.f-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.note-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; display: grid; gap: 5px; align-content: start; }
+.note-card[hidden] { display: none; }
+.note-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.note-cat { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--accent); }
+.note-stat { font: 600 11px var(--mono); color: var(--emerald); background: var(--emerald-dim); padding: 2px 6px; border-radius: 4px; }
+.note-card h3 { font-family: var(--display); font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.note-card p { font-size: 13px; line-height: 1.48; color: var(--text); }
+
+/* Central Memory Video Demo */
+.demo-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: start; }
+.chapters { display: grid; gap: 8px; }
+.chap-btn {
+  width: 100%; text-align: left; padding: 11px 13px; border-radius: 9px;
+  background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+  display: grid; gap: 4px; transition: border-color 0.15s, background 0.15s;
+}
+.chap-btn:hover { border-color: var(--border-strong); }
+.chap-btn[aria-current="true"] { background: var(--accent-dim); border-color: var(--accent); }
+.chap-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.chap-top b { font-family: var(--display); font-size: 14px; color: var(--ink); }
+.chap-ts { font: 600 11px var(--mono); color: var(--accent); background: var(--surface); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--border); white-space: nowrap; }
+.chap-btn p { font-size: 12.5px; line-height: 1.45; color: var(--text); }
+.phone-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.phone-bezel {
+  width: 100%; max-width: 245px; padding: 8px; border-radius: 22px;
+  background: #040609; border: 2px solid var(--border-strong);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+}
+.phone-bezel video { width: 100%; display: block; border-radius: 15px; background: #000; aspect-ratio: 9 / 20; object-fit: cover; }
+.phone-cap { font: 400 11.5px var(--mono); color: var(--muted); text-align: center; }
+
+/* ---------- Credibility Strip (Experience + LiveKit + Builds) ---------- */
+.cred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; display: grid; gap: 14px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.panel-head h2 { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--ink); }
+.panel-head a, .panel-head span { font: 500 12px var(--mono); color: var(--accent); }
+
+.job { display: grid; gap: 6px; }
+.job + .job { padding-top: 12px; border-top: 1px solid var(--border); }
+.job-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.job-top h3 { font-family: var(--display); font-size: 15.5px; color: var(--ink); }
+.job-top span { font: 500 11.5px var(--mono); color: var(--muted); }
+.job ul { padding-left: 16px; display: grid; gap: 4px; font-size: 13px; color: var(--text); }
+.job li::marker { color: var(--accent); }
+.edu-line { padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+.edu-line strong { color: var(--ink); }
+
+.pr-list { display: grid; gap: 9px; }
+.pr-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start;
+  padding: 9px 11px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.pr-row:hover { border-color: var(--border-strong); }
+.pr-row b { display: block; font-size: 13.5px; color: var(--ink); line-height: 1.3; }
+.pr-row span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pr-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.pr-state { font: 600 10.5px/1 var(--mono); padding: 3px 7px; border-radius: 999px; }
+.pr-state.merged { color: var(--violet); background: var(--violet-dim); }
+.pr-state.rfc { color: var(--accent); background: var(--accent-dim); }
+.pr-links { display: flex; gap: 8px; font: 500 11.5px var(--mono); color: var(--accent); }
+.pr-links a:hover { text-decoration: underline; }
+
+.strip-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.mini-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  display: grid; gap: 5px; align-content: start;
+}
+.mini-card span.k { font: 500 11px var(--mono); color: var(--amber); }
+.mini-card h3 { font-family: var(--display); font-size: 14.5px; color: var(--ink); }
+.mini-card p { font-size: 12.5px; color: var(--text); line-height: 1.45; }
+.mini-card a { font: 500 11.5px var(--mono); color: var(--accent); margin-top: 2px; justify-self: start; }
+.mini-card a:hover { text-decoration: underline; }
+
+/* ---------- Footer ---------- */
+.footer-cta {
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;
+  padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+}
+.footer-cta h2 { font-family: var(--display); font-size: 20px; color: var(--ink); }
+.footer-cta p { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- Responsive & Mobile Optimization ---------- */
+@media (max-width: 960px) {
+  .hero-grid, .story-cols, .trace-wrap, .cred-grid, .demo-wrap { grid-template-columns: 1fr; }
+  .strip-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav { display: none; }
+}
+@media (max-width: 720px) {
+  body { font-size: 14px; }
+  .wrap, .topbar-in { padding: 0 14px; }
+  .topbar-in { height: 52px; }
+  .brand-sub, .hide-sm { display: none; }
+
+  .hero { padding: 18px 0 24px; }
+  .hero-grid { gap: 18px; }
+  .eyebrow { margin-bottom: 10px; font-size: 11px; }
+  .hero h1 { font-size: 27px; line-height: 1.1; }
+  .hero-sub { font-size: 14px; margin-top: 8px; }
+  .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-top: 12px; }
+  .pillar { padding-left: 8px; }
+  .pillar b { font-size: 17px; }
+  .pillar span { font-size: 11px; line-height: 1.25; }
+  .hero-cta { margin-top: 14px; gap: 6px; }
+  .hero-cta .btn { height: 38px; padding: 0 11px; font-size: 12.5px; }
+  .hero-cta .btn-email { flex: 1 1 auto; justify-content: center; }
+
+  .console-head { padding: 9px 11px; }
+  .console-body { padding: 10px 11px 12px; gap: 9px; }
+  .mode-tabs { grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 6px 8px; }
+  .mode-tab { min-height: 34px; font-size: 11.5px; }
+  .wf-row { grid-template-columns: 82px 1fr 52px; font-size: 11px; gap: 6px; }
+
+  .sec { padding: 22px 0; }
+  .wb-bar { padding: 10px 12px; gap: 8px; }
+  .wb-tabs {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; width: 100%; padding-bottom: 2px;
+  }
+  .wb-tabs::-webkit-scrollbar, .filters::-webkit-scrollbar { display: none; }
+  .wb-tab { flex: none; min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
+  .wb-pane { padding: 14px; }
+  .pane-head { margin-bottom: 12px; gap: 8px; }
+  .delta-pill { text-align: left; width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .story-cols { gap: 14px; }
+  .fact { padding: 10px 11px; }
+  .trunk-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+  .trunk-cell { height: 8px; }
+  .sim-stats { gap: 6px; }
+  .sim-stat { padding: 7px 8px; }
+  .sim-stat b { font-size: 13.5px; }
+  .seg button, .audio-btn { min-height: 34px; }
+
+  .span-btn { min-height: 44px; padding: 9px 10px; }
+  .trace-detail { padding: 13px; min-height: 0; }
+  .td-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .f-btn { flex: none; min-height: 34px; }
+
+  .notes-grid, .calc-meters, .td-meta, .strip-4 { grid-template-columns: 1fr; }
+  .cred-grid { gap: 14px; }
+  .panel { padding: 14px; gap: 10px; }
+  .pr-row { padding: 9px 10px; }
+  .strip-4 { margin-top: 14px; gap: 10px; }
+  .footer-cta { padding: 16px; }
+  .footer-cta .actions .btn { min-height: 38px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="9" width="3" height="6" rx="1.5" fill="var(--accent)"/><rect x="8.5" y="5" width="3" height="14" rx="1.5" fill="var(--emerald)"/><rect x="14" y="3" width="3" height="18" rx="1.5" fill="var(--accent)"/><rect x="19.5" y="7" width="3" height="10" rx="1.5" fill="var(--emerald)"/></svg>
+      </span>
+      <span>Athul Krishna</span>
+      <span class="brand-sub">/ voice-ai-infra</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#systems">Systems Workbench</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#background">Experience &amp; OSS</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme" title="Toggle theme">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/AKomplished-bug" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      </a>
+      <a class="icon-btn" href="https://www.linkedin.com/in/athul-krishna-a-826146238/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+      </a>
+      <a class="btn hide-sm" href="mailto:athulkrishna8781@gmail.com">Email</a>
+      <a class="btn primary" href="Athul_Krishna_CV.pdf" download>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2.5v7.5m0 0 3-3M8 10 5 7M3 13.5h10"/></svg>
+        <span>CV</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1. HERO + VOICE TURN DEBUGGER -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Voice AI &amp; Realtime Infra · Open to roles</div>
+        <h1>I engineer voice AI that survives <span>1,000,000 calls</span> a day.</h1>
+        <p class="hero-sub">
+          <strong>The model is the easy part.</strong> I own everything between a prompt and a live phone line: SIP telephony, Redis dial scheduling, sub-800 ms turn orchestration, and upstream fixes in LiveKit.
+        </p>
+
+        <div class="pillars">
+          <div class="pillar p-green">
+            <b>969,738</b>
+            <span>peak daily calls (50k → ~1M/day, 12+ lenders)</span>
+          </div>
+          <div class="pillar p-blue">
+            <b>&lt;800 ms</b>
+            <span>reply latency &amp; ~$6K/mo saved on TTS</span>
+          </div>
+          <div class="pillar p-violet">
+            <b>2 merged</b>
+            <span>upstream PRs in LiveKit Agents &amp; Python SDKs</span>
+          </div>
+        </div>
+
+        <div class="hero-cta">
+          <a class="btn primary" href="#systems">Open Workbench ↓</a>
+          <a class="btn" href="#demo">▶ Central Memory Demo</a>
+          <a class="btn" href="Athul_Krishna_CV.pdf" download>Download CV</a>
+          <a class="btn btn-email" href="mailto:athulkrishna8781@gmail.com">athulkrishna8781@gmail.com</a>
+        </div>
+      </div>
+
+      <div class="console" aria-label="Interactive Voice Turn Debugger">
+        <div class="console-head">
+          <div class="console-title">
+            <span class="live-dot" id="turnDot"></span>
+            <span>voice-turn-debugger</span>
+          </div>
+          <div class="console-head-r">
+            <span class="total-pill" id="turnTotal">682 ms</span>
+            <button type="button" class="audio-btn" id="playTurnBtn" aria-label="Play synthesized acoustic turn cue">
+              <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M4 3l9 5-9 5z"/></svg>
+              <span id="playTurnLabel">Play cue</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Voice pipeline scenarios">
+          <button type="button" class="mode-tab" role="tab" aria-selected="true" data-mode="optimized">Optimized &lt;800ms</button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="baseline">Baseline ~3.0s</button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="backchannel">"haan" Guard</button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="watchdog">VAD Watchdog</button>
+        </div>
+
+        <div class="console-body">
+          <div class="wave-box">
+            <div class="wave-meta">
+              <span id="waveLabel">Pipeline: <b>SageMaker Gemma + [L12] TTS cache</b></span>
+              <span id="waveChannel">RTP duplex</span>
+            </div>
+            <canvas id="turnWave" width="520" height="104" aria-hidden="true"></canvas>
+          </div>
+          <div class="waterfall" id="waterfallBars"></div>
+          <div class="turn-transcript" id="turnTranscript"></div>
+          <p class="console-foot" id="turnFoot"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. UNIFIED INTERACTIVE SYSTEMS WORKBENCH -->
+  <section class="sec" id="systems">
+    <div class="wrap">
+      <div class="wb-shell">
+        <div class="wb-bar">
+          <span class="wb-kicker">Interactive Systems Workbench</span>
+          <div class="wb-tabs" role="tablist" aria-label="Engineering deep dives">
+            <button type="button" class="wb-tab" role="tab" aria-selected="true" data-wb="dialer">01 · 1M/day Dialer</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb="latency">02 · &lt;800ms &amp; TTS Cache</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb="trace">03 · OTel Call Trace</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb="notes">04 · Field Notes (9)</button>
+          </div>
+        </div>
+
+        <!-- PANE 1: DIALER -->
+        <div class="wb-pane active" id="pane-dialer" role="tabpanel">
+          <div class="pane-head">
+            <div>
+              <h2>Scaling to 969,738 calls/day without tripping a carrier or LLM limit</h2>
+              <p>After we bought more carrier lines, dialling slowed down instead of speeding up—and 105 of 150 lines sat dead.</p>
+            </div>
+            <div class="delta-pill">
+              <b>4.2 s → 0.1–0.3 s</b>
+              <span>round time · ~23 dials/sec fleet</span>
+            </div>
+          </div>
+
+          <div class="story-cols">
+            <dl class="facts">
+              <div class="fact">
+                <dt>Scheduler Scan &amp; Blocking S3 (r = 0.94)</dt>
+                <dd>Rounds took 4.0–4.6 s scanning ~500k Redis keys (3.3 s) plus blocking per-call S3 reads on one thread. Replaced with <strong>self-expiring Redis sorted sets</strong> and parallel dial-thread S3 reads.</dd>
+              </div>
+              <div class="fact">
+                <dt>105 / 150 Phantom Lines → Atomic Agent Claim</dt>
+                <dd>7 data sources proved unjoined rooms held carrier lines for 35 s. Moved dialling <strong>into the agent after an atomic Redis claim</strong> + a 3 s cooldown Lua limiter, doubling real dials <strong>4.0 → 8.05/s</strong>.</dd>
+              </div>
+              <div class="fact impact">
+                <dt>18 s → 32 s Ring Cutoff + LLM Pacing</dt>
+                <dd>29% of borrowers answered after 18 s (<strong>15,558 calls recovered</strong>). Paced dials by live conversation heartbeats (40-request LLM ceiling &amp; 3.4% answer rate).</dd>
+              </div>
+            </dl>
+
+            <div style="display:grid;gap:12px;">
+              <div class="sim-card" aria-label="Interactive 150-line Carrier Trunk Simulator">
+                <div class="sim-head">
+                  <h3>Live Simulation · 150 Carrier Lines</h3>
+                  <div class="seg" role="group" aria-label="Dialer architecture mode">
+                    <button type="button" id="simBeforeBtn" aria-pressed="false">Before (Scan)</button>
+                    <button type="button" id="simAfterBtn" aria-pressed="true">After (Atomic)</button>
+                  </div>
+                </div>
+                <div class="trunk-grid" id="trunkGrid" aria-hidden="true"></div>
+                <div class="sim-stats">
+                  <div class="sim-stat"><span>Round time</span><b id="simRound" class="good">0.14 s</b></div>
+                  <div class="sim-stat"><span>Phantom lines</span><b id="simPhantom" class="good">0 / 150</b></div>
+                  <div class="sim-stat"><span>Real dials/sec</span><b id="simDps" class="good">19.8 / s</b></div>
+                </div>
+                <div class="sim-legend">
+                  <div class="leg-items">
+                    <span><i style="background:var(--emerald)"></i>Active</span>
+                    <span><i style="background:var(--accent)"></i>Ringing</span>
+                    <span><i style="background:var(--amber)"></i>Dead room (35s)</span>
+                  </div>
+                  <button type="button" class="audio-btn" id="simBurstBtn">Simulate Burst</button>
+                </div>
+              </div>
+
+              <div class="hist-box">
+                <div class="hist-top">
+                  <span>When answered calls actually pick up</span>
+                  <strong>29% saved (15,558 calls)</strong>
+                </div>
+                <div class="hist-bars" role="img" aria-label="Answer distribution: 0-5s 17%, 6-11s 32%, 12-17s 21%, 18-25s 23%, 26-32s 6%">
+                  <div class="hbar"><span>17%</span><i style="height:53%"></i></div>
+                  <div class="hbar"><span>32%</span><i style="height:100%"></i></div>
+                  <div class="hbar"><span>21%</span><i style="height:66%"></i></div>
+                  <div class="hbar saved"><span>23%</span><i style="height:72%"></i></div>
+                  <div class="hbar saved"><span>6%</span><i style="height:19%"></i></div>
+                  <div class="cutoff-line"><b>old cutoff 18s</b></div>
+                </div>
+                <div class="hist-labels"><span>0–5s</span><span>6–11s</span><span>12–17s</span><span>18–25s</span><span>26–32s</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 2: LATENCY & TTS -->
+        <div class="wb-pane" id="pane-latency" role="tabpanel">
+          <div class="pane-head">
+            <div>
+              <h2>Holding &lt;800 ms replies while cutting the ElevenLabs bill by ~$6K/mo</h2>
+              <p>On a phone line, >1 s feels like a dropped call—and synthesising scripted greetings 1M times/day burned $13K/month.</p>
+            </div>
+            <div class="delta-pill">
+              <b>~$13K → ~$7K/mo</b>
+              <span>−45% TTS bill · 212 ms cached TTFT</span>
+            </div>
+          </div>
+
+          <div class="story-cols">
+            <dl class="facts">
+              <div class="fact">
+                <dt>Prompt Prefix Caching (99% Hit Rate)</dt>
+                <dd>Reordered prompts so static rules sit first. ≥90%-cached turns hit first token in <strong>212 ms median vs 3,118 ms</strong> under 30% cached; regional agents rose from 58–67% to 94–99% cached.</dd>
+              </div>
+              <div class="fact">
+                <dt>Versioned [L12] TTS Audio Cache</dt>
+                <dd>Pre-synthesised static lines per voice (ElevenLabs, Smallest, Sarvam) in S3 + in-memory agent cache. Emitting <code>[L12]</code> cut first audio <strong>~195 ms → ~1 ms</strong>, output tokens <strong>61–66%</strong>, and synthesis <strong>12.5%</strong> vs control.</dd>
+              </div>
+              <div class="fact impact">
+                <dt>SageMaker Gemma Signing Transport</dt>
+                <dd>Built an AWS-signing transport under the OpenAI client so SageMaker event streams run seamlessly with tools/fallbacks: <strong>0.63 s TTFT</strong> on a 90k-char prompt, with <strong>3 s LLM</strong> &amp; <strong>2 s TTS</strong> failover caps.</dd>
+              </div>
+            </dl>
+
+            <div class="calc-box" aria-label="Interactive Latency and Cost Stack Toggles">
+              <div class="sim-head">
+                <h3>Toggle Optimizations · Live Budget</h3>
+                <span style="font:400 11px var(--mono);color:var(--muted);">Click layers to inspect</span>
+              </div>
+              <div class="toggle-list" id="optList">
+                <div class="opt-row on" role="switch" tabindex="0" aria-checked="true" data-opt="prompt">
+                  <div class="opt-info"><b>Prompt prefix caching (≥90%)</b><span>3,118 ms → 212 ms median first token</span></div>
+                  <div class="switch"></div>
+                </div>
+                <div class="opt-row on" role="switch" tabindex="0" aria-checked="true" data-opt="tts">
+                  <div class="opt-info"><b>[L12] TTS scripted line cache</b><span>~195 ms → ~1 ms · saves ~$6K/mo</span></div>
+                  <div class="switch"></div>
+                </div>
+                <div class="opt-row on" role="switch" tabindex="0" aria-checked="true" data-opt="gemma">
+                  <div class="opt-info"><b>Fine-tuned Gemma on SageMaker</b><span>0.63 s TTFT on 90k prompt · 3 s failover cap</span></div>
+                  <div class="switch"></div>
+                </div>
+                <div class="opt-row on" role="switch" tabindex="0" aria-checked="true" data-opt="turn">
+                  <div class="opt-info"><b>Tuned endpointing + TTS 2 s cap</b><span>Cuts 1,034 ms p95 wait &amp; 10 s TTS stalls</span></div>
+                  <div class="switch"></div>
+                </div>
+              </div>
+              <div class="calc-meters">
+                <div class="meter"><span>Estimated Reply Latency</span><b id="calcLat">&lt; 800 ms</b></div>
+                <div class="meter"><span>Monthly ElevenLabs Bill</span><b id="calcCost">~$7,000</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 3: OTEL CALL TRACE -->
+        <div class="wb-pane" id="pane-trace" role="tabpanel">
+          <div class="pane-head">
+            <div>
+              <h2>Anatomy of one production call: every failure mode I eliminated</h2>
+              <p>Click any span in the call lifecycle to inspect the root cause, fix, and measured business result.</p>
+            </div>
+            <div class="delta-pill">
+              <b>+30% efficiency</b>
+              <span>live handoff · 944→52 dropped calls</span>
+            </div>
+          </div>
+
+          <div class="trace-wrap">
+            <div class="trace-list" role="listbox" aria-label="Production call trace spans">
+              <button type="button" class="span-btn" role="option" aria-selected="true" data-span="carrier">
+                <span class="span-l"><span class="span-tag warn">SIP 486</span><span class="span-name">1. Carrier 1600-series rate limit</span></span>
+                <span class="span-delta">98.8% → 4% reject</span>
+              </button>
+              <button type="button" class="span-btn" role="option" aria-selected="false" data-span="backchannel">
+                <span class="span-l"><span class="span-tag">VAD / TURN</span><span class="span-name">2. Hinglish "haan haan" &amp; muffled lines</span></span>
+                <span class="span-delta">17.5% calls fixed</span>
+              </button>
+              <button type="button" class="span-btn" role="option" aria-selected="false" data-span="fallback">
+                <span class="span-l"><span class="span-tag warn">LLM CHAIN</span><span class="span-name">3. Fallback chain killing healthy calls</span></span>
+                <span class="span-delta">944 → 52 / 30m</span>
+              </button>
+              <button type="button" class="span-btn" role="option" aria-selected="false" data-span="handoff">
+                <span class="span-l"><span class="span-tag good">TRANSFER</span><span class="span-name">4. Live handoff to human collectors</span></span>
+                <span class="span-delta">+30% efficiency</span>
+              </button>
+              <button type="button" class="span-btn" role="option" aria-selected="false" data-span="queue">
+                <span class="span-l"><span class="span-tag">POST-CALL</span><span class="span-name">5. Rate-limited outcome analysis queue</span></span>
+                <span class="span-delta">2,900 lost → 0 silent</span>
+              </button>
+              <button type="button" class="span-btn" role="option" aria-selected="false" data-span="otel">
+                <span class="span-l"><span class="span-tag good">OTEL + AI</span><span class="span-name">6. 10M-series fix &amp; Slack AI investigator</span></span>
+                <span class="span-delta">97,775 → 0 series</span>
+              </button>
+              <button type="button" class="span-btn" role="option" aria-selected="false" data-span="rag">
+                <span class="span-l"><span class="span-tag">RAG TOOL</span><span class="span-name">7. Multi-tenant RAG · Gemini 001 + Qdrant</span></span>
+                <span class="span-delta">Tenant-scoped + cached</span>
+              </button>
+            </div>
+            <div class="trace-detail" id="traceDetail" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- PANE 4: FIELD NOTES -->
+        <div class="wb-pane" id="pane-notes" role="tabpanel">
+          <div class="pane-head" style="margin-bottom:12px;">
+            <div>
+              <h2>Production Field Notes</h2>
+              <p>Nine more infrastructure, RAG, telephony, privacy, and healthcare war stories.</p>
+            </div>
+          </div>
+          <div class="filters" role="group" aria-label="Filter field notes">
+            <button type="button" class="f-btn" aria-pressed="true" data-filter="all">All (9)</button>
+            <button type="button" class="f-btn" aria-pressed="false" data-filter="compute">Compute &amp; Infra</button>
+            <button type="button" class="f-btn" aria-pressed="false" data-filter="telephony">Telephony</button>
+            <button type="button" class="f-btn" aria-pressed="false" data-filter="reliability">Reliability</button>
+            <button type="button" class="f-btn" aria-pressed="false" data-filter="healthcare">RAG &amp; Healthcare</button>
+          </div>
+          <div class="notes-grid" id="notesGrid">
+            <article class="note-card" data-cat="compute">
+              <div class="note-top"><span class="note-cat">Compute &amp; Infra</span><span class="note-stat">72% → 50% CPU</span></div>
+              <h3>1,423 ms wasted on one import on every unanswered dial</h3>
+              <p>Regressing CPU against dials exposed 2.7 CPU-s/dial across 95% unanswered calls. Deferring one ML import boosted server capacity +25–35% and cut requeues 3,500 → 10.</p>
+            </article>
+            <article class="note-card" data-cat="compute">
+              <div class="note-top"><span class="note-cat">Compute · Canary</span><span class="note-stat">45% CPU · 20% Mem</span></div>
+              <h3>Thread-mode canary crash &amp; custom load simulator</h3>
+              <p>Shared locks stalled calls at 263–325 calls/min before CPU filled. Built a fake-provider load simulator, reproduced at 40–63 calls, and capped jobs at 28.</p>
+            </article>
+            <article class="note-card" data-cat="compute">
+              <div class="note-top"><span class="note-cat">Compute &amp; Infra</span><span class="note-stat">775 MB → 235 MB</span></div>
+              <h3>Deploys dropping live calls, cache leak &amp; morning autoscale</h3>
+              <p>Fixed SIGTERM-swallowing shell entrypoint (90 s drain), bounded a greeting cache leak, and traced ~1,250 abandoned calls/week to 25 failed scale-outs.</p>
+            </article>
+            <article class="note-card" data-cat="telephony">
+              <div class="note-top"><span class="note-cat">Telephony</span><span class="note-stat">715 ms → 11.4 s cliff</span></div>
+              <h3>Java HTTP 5-connection bottleneck &amp; retry connect decay</h3>
+              <p>Room creation hit an 11.4 s cliff because Java HTTP capped 5 req/host while scheduling 50. Also measured connect decay: 12.7% on try 1 vs 4.5% on try 15.</p>
+            </article>
+            <article class="note-card" data-cat="reliability">
+              <div class="note-top"><span class="note-cat">Reliability &amp; Privacy</span><span class="note-stat">36% → 0.4% fails</span></div>
+              <h3>Recording drops, stuck webhooks &amp; PII-safe logging</h3>
+              <p>Cut recording failures 36% → 0.4% (timeout bug 1,350/day → 1), released 2,153/2,164 held webhooks, masked PII in 58 GB/day logs (−15–17%), disabled STT retention.</p>
+            </article>
+            <article class="note-card" data-cat="reliability">
+              <div class="note-top"><span class="note-cat">Reliability · CI</span><span class="note-stat">30 concurrent CI</span></div>
+              <h3>Webhook race CI harness &amp; Docker barge-in bench</h3>
+              <p>Built a Spring + Redis + latency-injected S3 test preventing report races, plus a Docker barge-in bench finding 1.3–2.1 s cold-start vs 130–314 ms warm delays.</p>
+            </article>
+            <article class="note-card" data-cat="healthcare">
+              <div class="note-top"><span class="note-cat">RAG · Gemini 001 + Qdrant</span><span class="note-stat">Multi-tenant + Cache</span></div>
+              <h3>Multi-tenant RAG knowledge base for live voice agents</h3>
+              <p>Built a tenant-isolated RAG knowledge base using the Gemini 001 embedding model and Qdrant vector DB, exposed as an agent retrieval tool with response caching for low-latency mid-call lookup.</p>
+            </article>
+            <article class="note-card" data-cat="healthcare">
+              <div class="note-top"><span class="note-cat">Core Cognitics · MCP</span><span class="note-stat">10k+ calls/day</span></div>
+              <h3>Medical voice agents over MCP (Middle East &amp; UK healthcare clients)</h3>
+              <p>Wrapped hospital APIs into validated MCP tools (doctor search, slots, booking) across Arabic, Indic, and EU languages with mid-call switching and RAG.</p>
+            </article>
+            <article class="note-card" data-cat="healthcare">
+              <div class="note-top"><span class="note-cat">Core Cognitics · SIP</span><span class="note-stat">UK SIP via VPN</span></div>
+              <h3>Onboarding an enterprise PBX over a private VPN</h3>
+              <p>Bridged a client's private PBX and UK SIP trunk to our Kubernetes/Helm cluster over VPN, debugging bidirectional audio end-to-end without touching their PBX.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2B. VISIBLE CENTRAL CROSS-CHANNEL MEMORY LIVE DEMO -->
+  <section class="sec" id="demo">
+    <div class="wrap">
+      <div class="wb-shell" style="padding:22px;">
+        <div class="pane-head">
+          <div>
+            <div class="wb-kicker" style="margin-bottom:6px;">Featured Live Demo · Central Memory System</div>
+            <h2>One central AI memory across App Chat, In-App Voice, SIP Call &amp; SMS</h2>
+            <p>Built a shared memory layer usable by different AI agents across channels and workflows—preserving context, driving UI state, and confirming live actions end to end.</p>
+          </div>
+          <div class="delta-pill">
+            <b>4 channels · 1 memory</b>
+            <span>chat → app voice → SIP call → UI checkout</span>
+          </div>
+        </div>
+
+        <div class="demo-wrap">
+          <div class="chapters" id="memoryChapters" aria-label="Demo video chapters">
+            <button type="button" class="chap-btn" aria-current="true" data-time="0">
+              <div class="chap-top"><b>1. In-App Chat Discovery</b><span class="chap-ts">00:00</span></div>
+              <p>₹50k salary credit triggers the chat agent, which calculates a ₹1.5L emergency target and captures a ₹12,000/mo Recurring Deposit plan.</p>
+            </button>
+            <button type="button" class="chap-btn" aria-current="false" data-time="24">
+              <div class="chap-top"><b>2. In-App Voice AI RM + Live UI Control</b><span class="chap-ts">00:24</span></div>
+              <p>Tapping <em>Tap to talk</em> switches straight to voice with full context. Asking in Hinglish (<em>"12 months ke liye?"</em>) drives maturity comparison charts live on screen.</p>
+            </button>
+            <button type="button" class="chap-btn" aria-current="false" data-time="74">
+              <div class="chap-top"><b>3. Outbound SIP Phone Call Continuation</b><span class="chap-ts">01:14</span></div>
+              <p>Hours later, outbound agent Priya recalls the exact ₹12,000/15-mo plan, negotiates ₹10k vs ₹12k in Hindi, and texts a deep link when the user is driving.</p>
+            </button>
+            <button type="button" class="chap-btn" aria-current="false" data-time="162">
+              <div class="chap-top"><b>4. Deep-Link Co-Browsing &amp; Voice Checkout</b><span class="chap-ts">02:42</span></div>
+              <p>Opening the SMS link restores the pre-filled RD review screen; saying <em>"make that 10th of every month"</em> updates the debit date live before OTP confirmation.</p>
+            </button>
+          </div>
+
+          <div class="phone-stage">
+            <div class="phone-bezel">
+              <video id="memoryVideo" controls playsinline preload="auto" poster="demo-poster.jpg" src="rd-cross-sell.mp4"></video>
+            </div>
+            <span class="phone-cap">Real bilingual (EN + HI) demo · click any stage to jump</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. COMPACT CREDIBILITY STRIP: EXPERIENCE + LIVEKIT OSS + BUILDS -->
+  <section class="sec" id="background">
+    <div class="wrap">
+      <div class="cred-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Experience</h2>
+            <span>May 2025 → Present</span>
+          </div>
+          <div class="job">
+            <div class="job-top"><h3>AI Engineer · Ignosis AI</h3><span>Jun 2026 — Present</span></div>
+            <ul>
+              <li>Own a collections voice agent for 12+ lenders end-to-end (agent, Java backend, SIP, AWS), scaled from <strong>50k to ~1M calls/day</strong>.</li>
+              <li>Built collector handoff (<strong>+30%</strong> efficiency), <strong>&lt;800 ms</strong> latency via Gemma + TTS caching (<strong>~$13K → ~$7K/mo</strong>), and Redis dial scheduling (<strong>2×</strong> throughput).</li>
+              <li>Cut fleet CPU <strong>72% → 50%</strong>, stopped 2,900 lost daily outcomes, and built Slack alerts + an AI root-cause agent.</li>
+            </ul>
+          </div>
+          <div class="job">
+            <div class="job-top"><h3>AI Engineer · Core Cognitics</h3><span>May 2025 — Jun 2026</span></div>
+            <ul>
+              <li>Technical owner for <strong>Middle East &amp; UK healthcare clients</strong> on a multi-tenant LiveKit + SIP platform (<strong>10k+ calls/day</strong>).</li>
+              <li>Built MCP hospital tool wrappers, a multi-tenant RAG knowledge base (Gemini 001 embeddings, Qdrant vector DB, retrieval tool &amp; caching), Kubernetes/Helm deploys, UK SIP over VPN, and Teams alerting.</li>
+            </ul>
+          </div>
+          <div class="edu-line">
+            <strong>B.Tech CS</strong> · APJ Abdul Kalam Technological University (2021–2025) · <strong>ACM ICPC Regionals 2022 Top 150</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Open Source · LiveKit</h2>
+            <a href="https://github.com/AKomplished-bug" target="_blank" rel="noopener">github.com/AKomplished-bug ↗</a>
+          </div>
+          <div class="pr-list">
+            <div class="pr-row">
+              <div><b>Accept streamed tool-call args arriving before tool name</b><span>Fixed a streaming parser crash seen ~477 times in production in livekit/agents</span></div>
+              <div class="pr-r"><span class="pr-state merged">Merged</span><div class="pr-links"><a href="https://github.com/livekit/agents/pull/8249" target="_blank" rel="noopener">#8249 ↗</a></div></div>
+            </div>
+            <div class="pr-row">
+              <div><b>Fix KeyError race on SIP disconnect during track publish</b><span>Guarded remote-track setup against fast hang-ups at ~1M dials/day in livekit/python-sdks</span></div>
+              <div class="pr-r"><span class="pr-state merged">Merged</span><div class="pr-links"><a href="https://github.com/livekit/python-sdks/pull/758" target="_blank" rel="noopener">#758 ↗</a></div></div>
+            </div>
+            <div class="pr-row" style="background:transparent;border-style:dashed;">
+              <div><b>Upstream SIP failure propagation</b><span>Proposed publishing carrier SIP codes (486, declined, unreachable) as participant attributes across livekit/sip &amp; protocol</span></div>
+              <div class="pr-r"><span class="pr-state rfc">Proposal</span><div class="pr-links"><a href="https://github.com/livekit/sip/pull/872" target="_blank" rel="noopener">sip #872 ↗</a><a href="https://github.com/livekit/protocol/pull/1823" target="_blank" rel="noopener">proto #1823 ↗</a></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strip-4">
+        <article class="mini-card">
+          <span class="k">WORKFLOW · CLAUDE CODE</span>
+          <h3>Multi-agent shipping</h3>
+          <p>Parallel implementer, MR reviewer, fake-provider load sandbox, and OTel skills running 600-call evals in an afternoon.</p>
+        </article>
+        <article class="mini-card">
+          <span class="k">IGNOSIS AI · CENTRAL MEMORY</span>
+          <h3>Cross-channel agent memory</h3>
+          <p>Shared memory across AI agents and channels (in-app chat, voice RM, outbound SIP call, deep-link checkout).</p>
+          <a href="#demo">Watch live demo ↑</a>
+        </article>
+        <article class="mini-card">
+          <span class="k">SPARK VENTURE 2024 · 1ST PLACE</span>
+          <h3>EduLex AI (INR 1L grant)</h3>
+          <p>AR Android tutor (Flutter + FastAPI + Hume.ai) with quizzes, OCR, and mini-games for dyslexic learners.</p>
+          <a href="https://github.com/orgs/edulex/repositories" target="_blank" rel="noopener">github.com/edulex ↗</a>
+        </article>
+        <article class="mini-card">
+          <span class="k">SIDE PROJECT · VOICE AI</span>
+          <h3>Disaster Call Center</h3>
+          <p>Indic STT/TTS disaster triage hotline using Llama 3 urgency scoring with live human operator takeover.</p>
+          <a href="https://github.com/AKomplished-bug/DCL_SuperAdmin_Dashboard" target="_blank" rel="noopener">github.com/AKomplished-bug ↗</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. COMPACT FOOTER CTA -->
+  <section class="sec" style="padding-bottom: 40px;">
+    <div class="wrap">
+      <div class="footer-cta">
+        <div>
+          <h2>Building voice agents that have to hold up on real phone lines?</h2>
+          <p>Open to Voice AI Engineer &amp; realtime infrastructure roles · athulkrishna8781@gmail.com</p>
+        </div>
+        <div class="actions" style="flex-wrap:wrap;">
+          <a class="btn primary" href="mailto:athulkrishna8781@gmail.com">Email me</a>
+          <a class="btn" href="Athul_Krishna_CV.pdf" download>Download CV</a>
+          <a class="btn" href="https://github.com/AKomplished-bug" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/athul-krishna-a-826146238/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Theme toggle
+  var themeBtn = document.getElementById('themeBtn');
+  function syncThemeLabel() {
+    themeBtn.setAttribute('aria-label', root.getAttribute('data-theme') === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+  }
+  themeBtn.addEventListener('click', function () {
+    var light = root.getAttribute('data-theme') !== 'light';
+    if (light) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+    try { if (light) localStorage.setItem('theme', 'light'); else localStorage.removeItem('theme'); } catch (e) {}
+    syncThemeLabel();
+  });
+  syncThemeLabel();
+
+  // ---------------- 1. Voice Turn Debugger ----------------
+  var scenarios = {
+    optimized: {
+      total: '682 ms', bad: false,
+      label: 'Pipeline: <b>SageMaker Gemma + [L12] TTS cache</b>',
+      channel: '99% prefix cached',
+      bars: [
+        { name: 'Turn detect', start: 0, dur: 220, ms: '220 ms', color: 'var(--accent)' },
+        { name: 'STT final', start: 60, dur: 190, ms: '190 ms', color: 'var(--accent)' },
+        { name: 'Gemma TTFT', start: 250, dur: 212, ms: '212 ms', color: 'var(--emerald)' },
+        { name: 'TTS [L12]', start: 462, dur: 1, ms: '1 ms', color: 'var(--emerald)' },
+        { name: 'SIP + RTP', start: 463, dur: 219, ms: '219 ms', color: 'var(--violet)' }
+      ],
+      lines: [
+        { who: 'caller', cls: 'caller', text: '"Haan, aaj shaam 5 baje tak pay kar dunga."' },
+        { who: 'agent', cls: 'agent', text: '<code>[L12]</code> → Instant cached audio: "Dhanyavaad, main aapka payment note kar raha hoon."' }
+      ],
+      foot: '<strong>Result:</strong> 90%+ prompt prefix hit cuts LLM first token from 3,118 ms to 212 ms; pre-recorded <code>[L12]</code> plays in ~1 ms.'
+    },
+    baseline: {
+      total: '4,347 ms', bad: true,
+      label: 'Pipeline: <b>Uncached prompt + live TTS + long wait</b>',
+      channel: 'Dead air >1s feels dropped',
+      bars: [
+        { name: 'Turn wait', start: 0, dur: 1034, ms: '1,034 ms', color: 'var(--amber)' },
+        { name: 'STT final', start: 200, dur: 413, ms: '413 ms', color: 'var(--accent)' },
+        { name: 'LLM TTFT', start: 1034, dur: 3118, ms: '3,118 ms', color: 'var(--rose)' },
+        { name: 'Live TTS', start: 4152, dur: 195, ms: '195 ms', color: 'var(--amber)' }
+      ],
+      lines: [
+        { who: 'caller', cls: 'caller', text: '"Hello? Awaaz aa rahi hai?" (hangs up during 4.3 s silence)' },
+        { who: 'guard', cls: 'guard', text: 'Per-turn tracing proved our own 1,034 ms wait + uncached prompt dwarfed STT.' }
+      ],
+      foot: '<strong>Diagnosis:</strong> Before prompt ordering and TTS caching, turns exceeded 3 seconds and sounded like a dead line.'
+    },
+    backchannel: {
+      total: '0 drops', bad: false,
+      label: 'Turn Guard: <b>"haan haan" ignored · stream continuous</b>',
+      channel: '111 / 633 calls fixed',
+      bars: [
+        { name: 'Agent TTS', start: 0, dur: 2600, ms: 'continuous', color: 'var(--emerald)' },
+        { name: 'Caller "haan"', start: 950, dur: 420, ms: 'ignored', color: 'var(--amber)' },
+        { name: 'Word check', start: 1100, dur: 180, ms: '< min words', color: 'var(--accent)' },
+        { name: 'Hold mode', start: 1300, dur: 300, ms: '7 langs', color: 'var(--violet)' }
+      ],
+      lines: [
+        { who: 'agent', cls: 'agent', text: '"Aapki EMI 2,425 rupaye 5 November se pending hai, aur late charges…"' },
+        { who: 'caller', cls: 'caller', text: '"haan haan"  (backchannel — not a barge-in)' },
+        { who: 'agent', cls: 'agent', text: '"…badhte ja rahe hain. Kya aap aaj payment kar payenge?"' }
+      ],
+      foot: '<strong>Fix:</strong> Requires substance before yielding, ignores empty <code>"।"</code> transcripts, and enters 7-language hold on <em>"ek minute"</em>.'
+    },
+    watchdog: {
+      total: '38 s → 4 s', bad: false,
+      label: 'VAD Watchdog: <b>Commits held audio on muffled lines</b>',
+      channel: '8 finals recovered',
+      bars: [
+        { name: 'STT partials', start: 0, dur: 1600, ms: 'streaming', color: 'var(--accent)' },
+        { name: 'VAD conf.', start: 200, dur: 1400, ms: '0.18 / 0.6', color: 'var(--rose)' },
+        { name: 'Watchdog', start: 1600, dur: 450, ms: 'commits @4s', color: 'var(--emerald)' },
+        { name: 'LLM reply', start: 2050, dur: 650, ms: '650 ms', color: 'var(--emerald)' }
+      ],
+      lines: [
+        { who: 'caller', cls: 'caller', text: '[Muffled GSM audio — VAD confidence peaks at 0.18, never hits 0.60]' },
+        { who: 'guard', cls: 'guard', text: 'Watchdog fires after timeout, commits held STT buffer → agent replies instead of 38 s silence.' }
+      ],
+      foot: '<strong>Found on 525 "silent" calls:</strong> Partials arrived, but VAD end-of-speech never fired in 7 of 12 inspected calls.'
+    }
+  };
+
+  var currentMode = 'optimized';
+  var wfBars = document.getElementById('waterfallBars');
+  var trEl = document.getElementById('turnTranscript');
+  var footEl = document.getElementById('turnFoot');
+  var totalEl = document.getElementById('turnTotal');
+  var dotEl = document.getElementById('turnDot');
+  var waveLabel = document.getElementById('waveLabel');
+  var waveChannel = document.getElementById('waveChannel');
+
+  function renderMode(mode) {
+    currentMode = mode;
+    var s = scenarios[mode];
+    totalEl.textContent = s.total;
+    totalEl.className = 'total-pill' + (s.bad ? ' bad' : '');
+    dotEl.className = 'live-dot' + (s.bad ? ' warn' : '');
+    waveLabel.innerHTML = s.label;
+    waveChannel.textContent = s.channel;
+    var maxEnd = Math.max.apply(null, s.bars.map(function (b) { return b.start + b.dur; }));
+    wfBars.innerHTML = s.bars.map(function (b) {
+      var left = ((b.start / maxEnd) * 100).toFixed(1);
+      var width = Math.max(2.5, (b.dur / maxEnd) * 100).toFixed(1);
+      return '<div class="wf-row"><span class="wf-name">' + b.name + '</span><div class="wf-track"><div class="wf-bar" style="left:' + left + '%;width:' + width + '%;background:' + b.color + '"></div></div><span class="wf-ms">' + b.ms + '</span></div>';
+    }).join('');
+    trEl.innerHTML = s.lines.map(function (l) {
+      return '<div class="t-line"><span class="t-who ' + l.cls + '">' + l.who + '</span><span class="t-msg">' + l.text + '</span></div>';
+    }).join('');
+    footEl.innerHTML = s.foot;
+  }
+
+  document.querySelectorAll('.mode-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.mode-tab').forEach(function (b) { b.setAttribute('aria-selected', 'false'); });
+      btn.setAttribute('aria-selected', 'true');
+      renderMode(btn.dataset.mode);
+    });
+  });
+  renderMode('optimized');
+
+  var waveCanvas = document.getElementById('turnWave');
+  var wCtx = waveCanvas.getContext('2d');
+  var audioPulse = 0;
+  function drawTurnWave(t) {
+    var w = waveCanvas.width, h = waveCanvas.height;
+    wCtx.clearRect(0, 0, w, h);
+    var cs = getComputedStyle(root);
+    var cAccent = cs.getPropertyValue('--accent').trim();
+    var cGood = cs.getPropertyValue('--emerald').trim();
+    var cWarn = cs.getPropertyValue('--amber').trim();
+    var bars = 64, gap = 3, bw = (w - gap * (bars - 1)) / bars;
+    var boost = 1 + audioPulse * 0.55;
+    if (audioPulse > 0.01) audioPulse *= 0.96;
+    for (var i = 0; i < bars; i++) {
+      var x = i * (bw + gap);
+      var env = Math.sin(Math.PI * (i + 0.5) / bars);
+      var isCaller = (currentMode === 'backchannel' && i > 20 && i < 38) || (currentMode === 'watchdog' && i < 30);
+      var amp = (currentMode === 'baseline' && i > 18 && i < 50) ? 0.06 :
+        (currentMode === 'watchdog' && i < 32) ? 0.14 + 0.08 * Math.abs(Math.sin(t / 220 + i)) :
+        (calm ? 0.25 + 0.35 * Math.abs(Math.sin(i * 1.4)) * env :
+        0.08 + env * boost * (0.35 + 0.55 * Math.abs(Math.sin(t / 160 + i * 0.6) * Math.cos(t / 250 + i * 0.35))));
+      var bh = Math.min(h - 4, Math.max(3, amp * h));
+      wCtx.fillStyle = isCaller ? cWarn : (currentMode === 'baseline' ? cWarn : (i > 32 ? cGood : cAccent));
+      wCtx.globalAlpha = 0.38 + 0.62 * env;
+      wCtx.fillRect(x, (h - bh) / 2, bw, bh);
+    }
+    if (!calm) requestAnimationFrame(drawTurnWave);
+  }
+  requestAnimationFrame(drawTurnWave);
+
+  var playBtn = document.getElementById('playTurnBtn');
+  var playLbl = document.getElementById('playTurnLabel');
+  playBtn.addEventListener('click', function () {
+    audioPulse = 1.4;
+    playBtn.classList.add('playing');
+    playLbl.textContent = 'Playing…';
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ctx = new AC(), now = ctx.currentTime;
+        var seq = currentMode === 'baseline'
+          ? [{ t: 0, f: 340, d: 0.14 }, { t: 0.9, f: 220, d: 0.22 }]
+          : currentMode === 'backchannel'
+          ? [{ t: 0, f: 420, d: 0.18 }, { t: 0.22, f: 290, d: 0.08 }, { t: 0.34, f: 460, d: 0.2 }]
+          : [{ t: 0, f: 390, d: 0.12 }, { t: 0.16, f: 587, d: 0.16 }, { t: 0.34, f: 784, d: 0.18 }];
+        seq.forEach(function (n) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = n.f;
+          g.gain.setValueAtTime(0.001, now + n.t);
+          g.gain.exponentialRampToValueAtTime(0.08, now + n.t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + n.t); o.stop(now + n.t + n.d + 0.02);
+        });
+        setTimeout(function () { ctx.close(); }, 1500);
+      }
+    } catch (e) {}
+    setTimeout(function () { playBtn.classList.remove('playing'); playLbl.textContent = 'Play cue'; }, 900);
+  });
+
+  // ---------------- 2. Systems Workbench Tabs ----------------
+  var wbTabs = document.querySelectorAll('.wb-tab');
+  var wbPanes = document.querySelectorAll('.wb-pane');
+  function openWorkbenchTab(target) {
+    wbTabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.wb === target ? 'true' : 'false'); });
+    wbPanes.forEach(function (p) { p.classList.toggle('active', p.id === 'pane-' + target); });
+  }
+  wbTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { openWorkbenchTab(tab.dataset.wb); });
+  });
+  document.querySelectorAll('[data-open-wb]').forEach(function (link) {
+    link.addEventListener('click', function () { openWorkbenchTab(link.dataset.openWb); });
+  });
+
+  // ---------------- 3. 150-Line Trunk Simulator ----------------
+  var trunkGrid = document.getElementById('trunkGrid');
+  var simBeforeBtn = document.getElementById('simBeforeBtn');
+  var simAfterBtn = document.getElementById('simAfterBtn');
+  var simBurstBtn = document.getElementById('simBurstBtn');
+  var simRound = document.getElementById('simRound');
+  var simPhantom = document.getElementById('simPhantom');
+  var simDps = document.getElementById('simDps');
+  var cells = [];
+  for (var i = 0; i < 150; i++) {
+    var d = document.createElement('div');
+    d.className = 'trunk-cell';
+    trunkGrid.appendChild(d);
+    cells.push(d);
+  }
+  var simMode = 'after';
+  function renderTrunk(burst) {
+    simBeforeBtn.setAttribute('aria-pressed', simMode === 'before' ? 'true' : 'false');
+    simAfterBtn.setAttribute('aria-pressed', simMode === 'after' ? 'true' : 'false');
+    if (simMode === 'before') {
+      var phantomCount = burst ? 118 : 105;
+      cells.forEach(function (c, idx) { c.className = 'trunk-cell ' + (idx < phantomCount ? 'phantom' : 'active'); });
+      simRound.textContent = burst ? '4.6 s' : '4.2 s'; simRound.className = 'bad';
+      simPhantom.textContent = phantomCount + ' / 150'; simPhantom.className = 'bad';
+      simDps.textContent = burst ? '4.0 / s' : '8.5 / s'; simDps.className = 'bad';
+    } else {
+      var active = burst ? 112 : 96, ringing = burst ? 38 : 42;
+      cells.forEach(function (c, idx) {
+        c.className = idx < active ? 'trunk-cell active' : (idx < active + ringing ? 'trunk-cell ringing' : 'trunk-cell');
+      });
+      simRound.textContent = burst ? '0.28 s' : '0.14 s'; simRound.className = 'good';
+      simPhantom.textContent = '0 / 150'; simPhantom.className = 'good';
+      simDps.textContent = burst ? '23.4 / s' : '19.8 / s'; simDps.className = 'good';
+    }
+  }
+  simBeforeBtn.addEventListener('click', function () { simMode = 'before'; renderTrunk(false); });
+  simAfterBtn.addEventListener('click', function () { simMode = 'after'; renderTrunk(false); });
+  simBurstBtn.addEventListener('click', function () { renderTrunk(true); setTimeout(function () { renderTrunk(false); }, 1400); });
+  renderTrunk(false);
+
+  // ---------------- 4. Latency & Cost Stack ----------------
+  var optState = { prompt: true, tts: true, gemma: true, turn: true };
+  var calcLat = document.getElementById('calcLat');
+  var calcCost = document.getElementById('calcCost');
+  function updateCalc() {
+    var ms = 3650;
+    if (optState.prompt) ms -= 1950;
+    if (optState.gemma) ms -= 420;
+    if (optState.turn) ms -= 410;
+    if (optState.tts) ms -= 190;
+    calcLat.textContent = ms <= 800 ? '< 800 ms' : ms.toLocaleString('en-US') + ' ms';
+    calcLat.className = ms <= 800 ? '' : 'warn';
+    var cost = optState.tts ? 7000 : 13000;
+    calcCost.textContent = '~$' + cost.toLocaleString('en-US');
+    calcCost.className = optState.tts ? '' : 'warn';
+  }
+  document.querySelectorAll('#optList .opt-row').forEach(function (row) {
+    function toggle() {
+      var k = row.dataset.opt;
+      optState[k] = !optState[k];
+      row.classList.toggle('on', optState[k]);
+      row.setAttribute('aria-checked', optState[k] ? 'true' : 'false');
+      updateCalc();
+    }
+    row.addEventListener('click', toggle);
+    row.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  });
+  updateCalc();
+
+  // ---------------- 5. OTel Call Trace ----------------
+  var traces = {
+    carrier: {
+      title: '1. Carrier 1600-series instant-busy rate limit', badge: '98.8% → 4% reject',
+      body: 'Lender calls returned "busy" in milliseconds before any phone rang. Matching calls to SIP logs proved Indian 1600-series numbers collapsed above 1 call/sec (93.2%–98.8% instant reject at 120+ calls/min vs 4.2% on regular numbers). Fixed with a global 1 CPS per-number Redis limiter instead of per-server limits.',
+      k1: 'Previous limiter scope', v1: 'Per-server (~2+ CPS)', k2: 'Fixed limiter', v2: 'Global 1.0 CPS / number'
+    },
+    backchannel: {
+      title: '2. Hinglish "haan haan" & VAD silence watchdog', badge: '111/633 calls fixed',
+      body: 'Across 633 calls, 17.5% had false interruptions where "haan", "ok", or empty "।" transcripts made the agent restart its sentence. Added word/duration thresholds, continuation without restarting, 7-language hold mode ("ek minute"), and a watchdog committing audio when muffled VAD confidence stalled at 0.18 (38 s → 4 s silence).',
+      k1: 'False interruptions', v1: '194 across 111/633 calls', k2: 'Muffled silence fix', v2: '38 s → 4 s (8 finals)'
+    },
+    fallback: {
+      title: '3. LLM fallback chain killing healthy calls', badge: '944 → 52 dropped / 30m',
+      body: 'Our real LLM ceiling was ~40 concurrent requests (not 300/min). An error inside the provider fallback chain was treated as fatal, closing calls ~370 ms before Provider 3 answered. Made inner errors recoverable and stripped a 4× retry bug that hid ~90,000 daily rate limits from dashboards.',
+      k1: 'System-error hangups', v1: '8.5–14% → recovered', k2: 'Hidden rate limits', v2: '~90,000/day surfaced'
+    },
+    handoff: {
+      title: '4. Live transfer to human collectors', badge: '+30% collection efficiency',
+      body: 'For borrowers needing negotiation or empathy, the agent verifies identity, reserves a free collector, holds the line, and transfers with full transcript context while post-call analysis waits for the human leg. Replay testing caught voicemails being transferred 13/20 times and cut that to 0/30.',
+      k1: 'Voicemail transfers', v1: '13/20 → 0/30 in replay', k2: 'Business outcome', v2: '+30% collection efficiency'
+    },
+    queue: {
+      title: '5. Rate-limited post-call analysis queue', badge: '2,900 lost → 0 silent',
+      body: 'When waves of calls ended together on 18 Nov, post-call LLM summaries hit rate limits and ~2,900 calls lost outcomes. Moved analysis into a global backend queue capped at 15 concurrent across all servers with backoff retries and explicit alerts.',
+      k1: 'Global concurrency cap', v1: '≤ 15 in flight', k2: 'Next peak outcome', v2: '81/7,135 alerted, 0 silent'
+    },
+    otel: {
+      title: '6. 10M-series OTel fix & Slack AI investigator', badge: '97,775 → 0 per-call series',
+      body: 'A framework upgrade attached room and job IDs as metric labels (68 → 2,500 series/hr on one metric), threatening a 10M-series pipeline crash. Added OTel views stripping per-call labels, plus Slack/Teams alerts wired to an AI agent that inspects telemetry and surfaces root cause automatically.',
+      k1: 'Per-call series dropped', v1: '97,775 → 0 of 106,721', k2: 'Alerting channels', v2: 'Slack + MS Teams + AI'
+    },
+    rag: {
+      title: '7. Multi-tenant RAG retrieval tool (Gemini 001 + Qdrant)', badge: 'Tenant-scoped + Cached',
+      body: 'Built a multi-tenant knowledge base system using the Gemini 001 embedding model and Qdrant vector DB, exposed directly as a tool on voice agents to retrieve grounded answers mid-call with caching to keep voice-turn latency low.',
+      k1: 'Stack', v1: 'Gemini 001 · Qdrant · Cache', k2: 'Isolation & Interface', v2: 'Multi-tenant · Agent tool'
+    }
+  };
+  var tdEl = document.getElementById('traceDetail');
+  function renderTrace(key) {
+    var d = traces[key];
+    tdEl.innerHTML =
+      '<div class="td-head"><h3>' + d.title + '</h3><span class="td-badge">' + d.badge + '</span></div>' +
+      '<p class="td-body">' + d.body + '</p>' +
+      '<div class="td-meta"><div class="td-kv"><span>' + d.k1 + '</span><b>' + d.v1 + '</b></div>' +
+      '<div class="td-kv"><span>' + d.k2 + '</span><b>' + d.v2 + '</b></div></div>';
+  }
+  document.querySelectorAll('.span-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.span-btn').forEach(function (b) { b.setAttribute('aria-selected', 'false'); });
+      btn.setAttribute('aria-selected', 'true');
+      renderTrace(btn.dataset.span);
+    });
+  });
+  renderTrace('carrier');
+
+  // ---------------- 6. Field Notes Filter ----------------
+  var noteCards = document.querySelectorAll('#notesGrid .note-card');
+  document.querySelectorAll('.f-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var cat = btn.dataset.filter;
+      document.querySelectorAll('.f-btn').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
+      noteCards.forEach(function (card) { card.hidden = !(cat === 'all' || card.dataset.cat === cat); });
+    });
+  });
+
+  // ---------------- 7. Central Memory Video Chapters ----------------
+  var memVideo = document.getElementById('memoryVideo');
+  var chapBtns = Array.prototype.slice.call(document.querySelectorAll('#memoryChapters .chap-btn'));
+  var pendingSeekTime = null;
+
+  function syncChapter(t) {
+    var activeIdx = 0;
+    chapBtns.forEach(function (b, idx) {
+      if (t >= +b.dataset.time) activeIdx = idx;
+    });
+    chapBtns.forEach(function (b, idx) {
+      b.setAttribute('aria-current', idx === activeIdx ? 'true' : 'false');
+    });
+  }
+
+  function seekAndPlay(t) {
+    if (!memVideo) return;
+    pendingSeekTime = t;
+    syncChapter(t);
+    function doSeek() {
+      try { memVideo.currentTime = t; } catch (e) {}
+      var p = memVideo.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    if (memVideo.readyState >= 1) {
+      doSeek();
+    } else {
+      memVideo.addEventListener('loadedmetadata', function onMeta() {
+        memVideo.removeEventListener('loadedmetadata', onMeta);
+        doSeek();
+      });
+      memVideo.load();
+    }
+  }
+
+  chapBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      seekAndPlay(+btn.dataset.time);
+    });
+  });
+
+  if (memVideo) {
+    memVideo.addEventListener('seeked', function () {
+      pendingSeekTime = null;
+      syncChapter(memVideo.currentTime);
+    });
+    memVideo.addEventListener('timeupdate', function () {
+      if (pendingSeekTime !== null && Math.abs(memVideo.currentTime - pendingSeekTime) > 2) return;
+      pendingSeekTime = null;
+      syncChapter(memVideo.currentTime);
+    });
+  }
+})();
+</script>
+</body>
+</html>

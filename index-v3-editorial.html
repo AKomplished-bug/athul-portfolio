@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Athul Krishna · Voice AI Engineer</title>
+<meta name="description" content="Athul Krishna builds the infrastructure that makes voice agents work at production scale: LiveKit and SIP telephony, STT, LLM and TTS orchestration, latency, concurrency and reliability.">
+<link rel="canonical" href="https://athul-krishna-woad.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://athul-krishna-woad.vercel.app/">
+<meta property="og:title" content="Athul Krishna · Voice AI Engineer">
+<meta property="og:description" content="Realtime voice agents and telephony at production scale: about a million calls a day, measured before and after.">
+<meta property="og:image" content="https://athul-krishna-woad.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Athul Krishna · Voice AI Engineer">
+<meta name="twitter:description" content="Realtime voice agents and telephony at production scale.">
+<meta name="twitter:image" content="https://athul-krishna-woad.vercel.app/og.png">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1017" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111722'/%3E%3Cg fill='%237fa2ff'%3E%3Crect x='7' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='12' y='9' width='3' height='14' rx='1.5'/%3E%3Crect x='17' y='6' width='3' height='20' rx='1.5'/%3E%3Crect x='22' y='11' width='3' height='10' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<script>
+document.documentElement.classList.add('js');
+try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Athul Krishna","jobTitle":"Voice AI Engineer","url":"https://athul-krishna-woad.vercel.app/","email":"mailto:athulkrishna8781@gmail.com","sameAs":["https://github.com/AKomplished-bug","https://www.linkedin.com/in/athul-krishna-a-826146238/"]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky intro column on the left, one scrolling reading column on the right; stacks on phones. */
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --ink: #111722;
+  --text: #444f60;
+  --muted: #6b7585;
+  --line: #e3e7ee;
+  --accent: #2f5bea;
+  --accent-soft: rgba(47, 91, 234, 0.09);
+  --before: #b9c0cc;
+  --good: #0f8a5f;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1017; --panel: #121822; --ink: #e9edf3; --text: #a7b1c0; --muted: #7d8899; --line: #1f2733;
+    --accent: #7fa2ff; --accent-soft: rgba(127, 162, 255, 0.12); --before: #3a4454; --good: #3ccf91; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1017; --panel: #121822; --ink: #e9edf3; --text: #a7b1c0; --muted: #7d8899; --line: #1f2733;
+  --accent: #7fa2ff; --accent-soft: rgba(127, 162, 255, 0.12); --before: #3a4454; --good: #3ccf91; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--text); font: 400 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }
+strong { color: var(--ink); font-weight: 500; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 30; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px; }
+.skip:focus { left: 8px; }
+
+.page {
+  position: relative; max-width: 1200px; margin: 0 auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 64px;
+}
+
+/* ---------- Intro column ---------- */
+.intro {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; scrollbar-width: none; padding-block: 72px 40px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-width: 0;
+}
+.intro::-webkit-scrollbar { display: none; }
+.intro h1 { font-size: clamp(38px, 4.4vw, 50px); line-height: 1.05; font-weight: 700; color: var(--ink); letter-spacing: -0.03em; }
+.role { margin-top: 12px; font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.005em; }
+.role span { color: var(--muted); font-weight: 500; }
+.tagline { margin-top: 14px; max-width: 24em; font-size: 15.5px; }
+.proof { margin-top: 14px; font: 500 12px/1.6 var(--mono); color: var(--muted); letter-spacing: 0.02em; }
+.proof b { color: var(--ink); font-weight: 500; }
+
+.cta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 9px;
+  font: 600 14px/1 var(--sans); color: var(--ink); border: 1px solid var(--line); background: var(--panel);
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+.live { margin-top: 22px; display: flex; align-items: center; gap: 12px; }
+.live canvas { width: 150px; height: 30px; display: block; }
+.live span { font: 500 11px/1.3 var(--mono); color: var(--muted); }
+.live span b { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
+
+.nav { margin-top: 28px; display: grid; }
+.nav a {
+  display: inline-flex; align-items: center; gap: 14px; padding-block: 5px; width: max-content;
+  font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+}
+.nav a::before { content: ""; height: 1px; width: 28px; background: currentColor; transition: width 0.2s, background 0.2s; }
+.nav a:hover, .nav a.active { color: var(--ink); }
+.nav a:hover::before, .nav a.active::before { width: 56px; background: var(--ink); }
+.nav a.sub { padding-block: 3px; padding-left: 42px; font-size: 11px; letter-spacing: 0.06em; text-transform: none; }
+.nav a.sub::before { width: 0; }
+.nav a.sub:hover::before, .nav a.sub.active::before { width: 10px; }
+
+.side-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.social { display: flex; gap: 16px; align-items: center; }
+.social a { color: var(--muted); display: inline-flex; }
+.social a:hover { color: var(--ink); }
+.social svg { width: 20px; height: 20px; }
+.theme { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; height: 32px; padding: 0 10px; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.theme:hover { color: var(--ink); border-color: var(--muted); }
+.theme svg { width: 14px; height: 14px; }
+
+/* ---------- Reading column ---------- */
+main { padding-block: 72px 96px; min-width: 0; }
+section { scroll-margin-top: 32px; margin-bottom: 104px; }
+.sec-label { display: none; }
+.kicker { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+.sec-head { margin-bottom: 28px; max-width: 42em; }
+.sec-head h2 { margin-top: 8px; font-size: 26px; line-height: 1.25; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; text-wrap: balance; }
+.sec-head p { margin-top: 10px; }
+.prose a, .about a, footer a { color: var(--ink); font-weight: 500; border-bottom: 1px solid var(--line); }
+.prose a:hover, .about a:hover, footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* About */
+.about .lead { font-size: clamp(22px, 2.4vw, 27px); line-height: 1.3; font-weight: 600; color: var(--ink); letter-spacing: -0.015em; max-width: 22em; text-wrap: balance; }
+.about p + p { margin-top: 16px; }
+.about .lead + p { margin-top: 20px; }
+.focus { margin: 26px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.focus li { background: var(--panel); padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.focus li b { display: block; color: var(--ink); font-weight: 600; font-size: 14.5px; }
+.stats { margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.stat b { font: 700 24px/1 var(--sans); color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+/* Results */
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px;
+  display: grid; gap: 10px; align-content: start; transition: border-color 0.2s, transform 0.2s;
+}
+.tile:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); transform: translateY(-2px); }
+.tile .k { font: 500 11.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.tile .big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.tile .big b { font: 700 clamp(28px, 3vw, 34px)/1 var(--sans); color: var(--ink); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tile .big s { text-decoration: none; font: 500 13px/1.2 var(--mono); color: var(--muted); }
+.tile p { font-size: 14px; line-height: 1.5; }
+.go-link { font: 500 12px/1 var(--mono); color: var(--accent); margin-top: 2px; }
+.go-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Before / after bars */
+.ba { display: grid; gap: 6px; }
+.ba-row { display: grid; grid-template-columns: 48px 1fr 74px; gap: 10px; align-items: center; font: 400 12px/1 var(--mono); color: var(--muted); }
+.ba-row .v { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.track { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 12%, transparent); overflow: hidden; display: flex; }
+.track i { display: block; height: 100%; width: var(--w); min-width: 3px; border-radius: 4px; background: var(--before); }
+.track i.after { background: var(--accent); }
+.track.stack i { border-radius: 0; min-width: 0; }
+.track.stack i + i { margin-left: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+/* Experience */
+.list { display: grid; gap: 12px; }
+.item { display: grid; grid-template-columns: 128px 1fr; gap: 20px; padding: 20px; margin-inline: -20px; border-radius: 12px; transition: background 0.2s, box-shadow 0.2s; }
+.item:hover { background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.when { font: 500 12px/1.9 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.item h3 { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.item h3 .at { color: var(--text); font-weight: 500; }
+.item ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display: grid; gap: 5px; }
+.item li::marker { color: var(--muted); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.pills span { font: 500 12px/1 var(--sans); color: var(--accent); background: var(--accent-soft); padding: 6px 10px; border-radius: 999px; }
+
+/* Open source */
+.os-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+.os-count { display: flex; gap: 8px; }
+.os-count span { font: 500 12px/1 var(--mono); padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); background: var(--panel); }
+.os-count span.m { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, var(--line)); }
+.os-grid { display: grid; gap: 12px; }
+.pr { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 10px; transition: border-color 0.2s; }
+.pr:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.pr-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pr .area { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.state { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; padding: 6px 8px; border-radius: 999px; color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.state.merged { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
+.pr h3 { font-size: 16.5px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+.pr dl { display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; font-size: 14.5px; line-height: 1.55; }
+.pr dt { font: 500 11.5px/1.9 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.pr .links { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 500 12.5px/1.4 var(--mono); }
+.pr .links a { color: var(--ink); }
+.pr .links a:hover { color: var(--accent); }
+
+/* Case studies */
+#work { counter-reset: area; }
+.area { scroll-margin-top: 32px; margin-top: 88px; }
+.area:first-of-type { margin-top: 0; }
+.area-head { display: grid; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--line); position: relative; }
+.area-head h2 { font-size: 25px; line-height: 1.25; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; text-wrap: balance; }
+.area-head p { max-width: 40em; font-size: 15.5px; }
+.area-head::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 64px; background: var(--accent); }
+
+.case { padding-top: 34px; scroll-margin-top: 24px; }
+.case + .case { margin-top: 8px; border-top: 1px dashed var(--line); }
+.case h3 { font-size: 21px; line-height: 1.3; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; text-wrap: balance; }
+.case .sum { margin-top: 6px; font-size: 16.5px; color: var(--ink); max-width: 40em; }
+.case-grid { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: start; }
+.case-grid.wide { grid-template-columns: 1fr; }
+.steps { display: grid; gap: 10px; }
+.steps div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; font-size: 15px; line-height: 1.6; }
+.steps dt { font: 500 11.5px/1.9 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.steps dd { min-width: 0; }
+.metric { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+.metric .k { font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.metric .big b { display: block; font: 700 25px/1.1 var(--sans); white-space: nowrap; color: var(--ink); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.metric .big span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.metric .ba-row { grid-template-columns: 44px 1fr 64px; }
+.mine { margin-top: 16px; padding: 10px 14px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); max-width: 46em; }
+.mine b { font: 600 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-right: 8px; }
+.tag-note { display: inline-block; margin-left: 6px; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--line); padding: 4px 6px; border-radius: 999px; vertical-align: 3px; }
+
+/* Flow diagrams */
+.flow { margin-top: 16px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 10px; }
+.flow figcaption { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.flow ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.flow li { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1.3 var(--sans); color: var(--ink); }
+.flow li span { background: var(--bg); border: 1px solid var(--line); padding: 7px 10px; border-radius: 8px; }
+.flow li span small { display: block; font: 400 11px/1.3 var(--mono); color: var(--muted); margin-top: 2px; }
+.flow li span.hl { border-color: var(--accent); background: var(--accent-soft); }
+.flow li span.bad { border-style: dashed; color: var(--muted); }
+.flow li + li::before { content: "→"; color: var(--muted); font-weight: 400; }
+.flow .row-lab { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); width: 52px; }
+.flow .pair { display: grid; gap: 8px; }
+.flow .pair > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Evidence labels */
+.ev { display: inline-block; margin-left: 4px; font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: 2px; white-space: nowrap; }
+.ev.m { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, var(--line)); }
+.ev.r { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.ev.e { border-style: dashed; }
+.legend-ev { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 14px; }
+.legend-ev .ev { margin: 0 4px 0 0; }
+.steps .pi dt, .steps .bi dt { color: var(--accent); }
+.steps .pi, .steps .bi { padding-top: 10px; border-top: 1px dashed var(--line); }
+.steps .pi + .bi { padding-top: 0; border-top: 0; }
+
+/* Impact section */
+.hero-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hero { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 10px; align-content: start; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.hero .k { font: 500 11.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.hero .num { font: 700 clamp(30px, 3.4vw, 40px)/1.05 var(--sans); letter-spacing: -0.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hero .num small { font-size: 0.42em; letter-spacing: 0; color: var(--muted); font-weight: 600; }
+.hero .sub { font-size: 15px; line-height: 1.5; color: var(--ink); }
+.hero .note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.hero .ba-row { grid-template-columns: 52px 1fr 64px; }
+.groups { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.group { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 16px 16px 6px; align-content: start; }
+.group h3 { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font: 600 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); }
+.group .q { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.group ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.group li { border-top: 1px solid var(--line); }
+.group li a { display: grid; gap: 3px; padding: 10px 0; }
+.group li b { font: 700 18px/1.2 var(--sans); color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.group li span.d { font-size: 13px; line-height: 1.45; }
+.group li a:hover b { color: var(--accent); }
+
+/* Impact chains and small workflow cards */
+.flow.chain { background: transparent; border-style: dashed; }
+.flow.chain figcaption em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.flow.chain li span { background: var(--panel); }
+.flow.chain li span.out { border-color: var(--good); color: var(--good); background: color-mix(in srgb, var(--good) 8%, var(--panel)); }
+.metric .sub-m { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; font-size: 13px; line-height: 1.4; }
+.metric .sub-m b { font: 700 17px/1.2 var(--sans); color: var(--ink); }
+.wf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.wf article { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.wf h4 { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.wf p { font-size: 14px; line-height: 1.55; }
+.wf ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font: 400 12.5px/1.4 var(--mono); color: var(--muted); }
+.wf ol li::before { content: "↓ "; color: var(--accent); }
+.wf ol li:first-child::before { content: ""; }
+.wf ol li:last-child { color: var(--ink); }
+.qs { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+
+/* Progressive disclosure */
+details.deep, details.also { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+details > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: baseline; gap: 4px; font: 600 14px/1.3 var(--sans); color: var(--ink); }
+details > summary::-webkit-details-marker { display: none; }
+details > summary small { font: 400 12.5px/1.3 var(--sans); color: var(--muted); margin-left: 6px; }
+details > summary::after { content: "+"; margin-left: auto; font: 400 18px/1 var(--mono); color: var(--muted); transition: transform 0.2s; }
+details[open] > summary::after { transform: rotate(45deg); }
+details > summary:hover { color: var(--accent); }
+.deep-body { padding: 4px 16px 18px; border-top: 1px solid var(--line); }
+details.also { margin-top: 32px; }
+.also ul { list-style: none; margin: 0; padding: 14px 16px 18px; display: grid; gap: 14px; border-top: 1px solid var(--line); }
+.also li { display: grid; gap: 2px; font-size: 15px; padding-left: 16px; position: relative; }
+.also li::before { content: ""; position: absolute; left: 0; top: 10px; width: 6px; height: 6px; border-radius: 1px; background: var(--accent); transform: rotate(45deg); }
+.also li b { color: var(--ink); font-weight: 600; }
+
+.prose { max-width: 42em; }
+.prose h4 { margin-top: 22px; font: 600 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.prose p { margin-top: 12px; font-size: 15.5px; }
+.prose ul, .prose ol { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15.5px; }
+.prose li::marker { color: var(--accent); }
+code { font: 400 13px var(--mono); background: var(--accent-soft); color: var(--ink); padding: 1px 6px; border-radius: 5px; }
+
+.chart { margin-top: 16px; padding: 14px 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 10px; }
+.chart .cap { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.chart .ba-row { grid-template-columns: 96px 1fr 84px; font-size: 12.5px; }
+
+.example { margin-top: 16px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-size: 15px; display: grid; gap: 8px; }
+.example .row { display: grid; grid-template-columns: 64px 1fr; gap: 12px; }
+.example .who { font: 500 11.5px/1.9 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.example .agent .who { color: var(--accent); }
+.example .note { font: 400 12.5px/1.5 var(--mono); color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+
+.table-wrap { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: 12px 14px 4px; font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+th, td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font: 500 11.5px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+tr:last-child td { border-bottom: 0; }
+td.heat { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent) var(--v), transparent var(--v)); }
+td.bad { color: var(--accent); font-weight: 600; }
+
+.hist { margin-top: 4px; }
+.hist-cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; height: 120px; align-items: end; border-bottom: 1px solid var(--line); position: relative; }
+.hist-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 100%; }
+.hist-col b { font: 500 11.5px/1 var(--mono); color: var(--ink); }
+.hist-col i { display: block; width: 72%; max-width: 44px; height: calc(var(--h) * 0.82); border-radius: 4px 4px 0 0; background: var(--before); }
+.hist-col.saved i { background: var(--accent); }
+.hist-axis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; text-align: center; font: 400 11px/1.3 var(--mono); color: var(--muted); }
+.hist-cut { position: absolute; top: 0; bottom: 0; left: 60%; border-left: 1.5px dashed var(--accent); }
+.hist-cut span { position: absolute; top: -2px; left: 6px; font: 500 10.5px/1.2 var(--mono); color: var(--accent); white-space: nowrap; }
+
+/* More */
+.mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mini article { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.mini h3 { font-size: 16px; font-weight: 600; color: var(--ink); }
+.mini p { font-size: 15px; }
+.mini .when { line-height: 1; }
+.ai-note { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 12px; }
+.ai-note h3 { font-size: 17px; font-weight: 600; color: var(--ink); margin-top: 6px; }
+.ai-note p { margin-top: 10px; font-size: 15px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+.facts h3 { font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 12px; }
+.facts p { font-size: 15px; }
+.facts p + p { margin-top: 10px; }
+
+footer.contact { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 24px; display: grid; gap: 14px; }
+footer.contact h2 { font-size: 22px; line-height: 1.3; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+footer.contact p { font-size: 15px; }
+footer.contact .cta { margin-top: 4px; }
+
+/* Motion: only when JS runs and motion is welcome */
+.progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 20; transform-origin: 0 50%; transform: scaleX(0); background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2,.7,.2,1); }
+  html.js .reveal.in { opacity: 1; transform: none; }
+  html.js .reveal .track i { width: 0; transition: width 1.1s cubic-bezier(.2,.7,.2,1) 0.15s; }
+  html.js .reveal.in .track i { width: var(--w); }
+  html.js .reveal .hist-col i { height: 0; transition: height 1s cubic-bezier(.2,.7,.2,1); }
+  html.js .reveal.in .hist-col i { height: calc(var(--h) * 0.82); }
+  html.js .example .row { transition: opacity 0.45s, transform 0.45s; }
+  html.js .example:not(.play) .row { opacity: 0; transform: translateY(6px); }
+  html.js .example.play .row:nth-child(2) { transition-delay: 0.8s; }
+  html.js .example.play .row:nth-child(3) { transition-delay: 1.6s; }
+}
+@media (prefers-reduced-motion: reduce) { .tile:hover { transform: none; } }
+
+@media (max-width: 1080px) {
+  .groups, .wf { grid-template-columns: 1fr; }
+  .case-grid { grid-template-columns: 1fr; }
+  .metric { max-width: 420px; }
+}
+@media (max-width: 960px) {
+  .page { grid-template-columns: 1fr; gap: 0; }
+  .intro { position: static; height: auto; overflow: visible; padding-block: 48px 8px; }
+  .nav { display: none; }
+  main { padding-block: 32px 64px; }
+  .sec-label {
+    display: block; position: sticky; top: 0; z-index: 5; margin: 0 -24px 20px; padding: 12px 24px;
+    font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink);
+    background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  section { margin-bottom: 80px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .results, .focus, .mini, .facts, .hero-pair { grid-template-columns: 1fr; }
+  .item { grid-template-columns: 1fr; gap: 6px; margin-inline: 0; padding: 0; }
+  .item:hover { background: none; box-shadow: none; }
+  .list { gap: 32px; }
+  .steps div { grid-template-columns: 1fr; gap: 0; }
+  .pr dl { grid-template-columns: 1fr; gap: 0; }
+  .pr dd + dt { margin-top: 6px; }
+  .metric { max-width: none; }
+  .chart .ba-row { grid-template-columns: 1fr 78px; }
+  .chart .ba-row > span:first-child { grid-column: 1 / -1; }
+  .example .row { grid-template-columns: 1fr; gap: 0; }
+  .flow .row-lab { width: 100%; }
+  .side-foot { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="intro">
+    <div>
+      <h1>Athul Krishna</h1>
+      <p class="role">Voice AI Engineer <span>· Realtime agents &amp; telephony</span></p>
+      <p class="tagline">I build the infrastructure that makes voice agents work at production scale: real-time orchestration and telephony, latency, concurrency and reliability.</p>
+      <p class="proof"><b>~1M calls a day</b> in production · <b>LiveKit</b> contributor</p>
+      <div class="cta">
+        <a class="btn primary" href="Athul_Krishna_CV.pdf" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
+          Download CV
+        </a>
+        <a class="btn" href="mailto:athulkrishna8781@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>
+          Email
+        </a>
+      </div>
+      <div class="live" aria-hidden="true"><canvas id="wave" width="300" height="60"></canvas><span><b></b>on a call</span></div>
+      <nav class="nav" aria-label="Sections">
+        <a href="#about" class="active">About</a>
+        <a href="#impact">Impact</a>
+        <a href="#experience">Experience</a>
+        <a href="#open-source">Open source</a>
+        <a href="#work">Case studies</a>
+        <a class="sub" href="#scale">Dialling at scale</a>
+        <a class="sub" href="#handoff">Human handoff</a>
+        <a class="sub" href="#compute">CPU and capacity</a>
+        <a class="sub" href="#speed">Latency and TTS cost</a>
+        <a class="sub" href="#conversation">Turn-taking</a>
+        <a class="sub" href="#telephony">Telephony</a>
+        <a class="sub" href="#reliability">Reliability</a>
+        <a class="sub" href="#observability">Observability</a>
+        <a class="sub" href="#healthcare">Medical voice agents</a>
+        <a href="#more">More</a>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <div class="social">
+        <a href="https://github.com/AKomplished-bug" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/athul-krishna-a-826146238/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+        </a>
+        <a href="mailto:athulkrishna8781@gmail.com" aria-label="Email athulkrishna8781@gmail.com" title="athulkrishna8781@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>
+        </a>
+      </div>
+      <button class="theme" id="theme" type="button" aria-label="Switch colour theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg>
+        <span id="theme-label">Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ABOUT -->
+    <section id="about" class="about" aria-labelledby="about-label">
+      <h2 class="sec-label" id="about-label">About</h2>
+      <p class="lead">The model is the easy part. Most of my time goes into everything around it.</p>
+      <p>I work on the layer between a language model and a real phone call. Does the call connect? Does the agent answer in half a second or in three? Does it notice it's talking to a voicemail, or that the caller only said "haan"? Why is the fleet at 78% CPU when hardly anyone is on the line?</p>
+      <p>At <a href="#experience">Ignosis AI</a> I own a collections voice agent used by more than twelve banks and lenders, from the agent itself to the backend, the phone lines and the cloud it runs on. It has grown from 50k to about a million calls a day; the busiest day so far was <strong>969,738 calls</strong>. Before that I took healthcare voice agents live in the Middle East and the UK at <a href="#experience">Core Cognitics</a>.</p>
+      <p>So I care about what the engineering does to the product: how many borrowers the agent can reach, what each conversation costs, whether it finishes, and whether a hard one reaches a person. I'd rather measure than guess, and a lot of what's below started as a graph that didn't make sense. When the framework breaks at our scale, I fix it <a href="#open-source">upstream in LiveKit</a>.</p>
+      <ul class="focus" aria-label="What I work on">
+        <li><b>Telephony &amp; SIP</b>LiveKit SIP, carriers, ring times, failure codes</li>
+        <li><b>Realtime orchestration</b>STT → LLM → TTS, turn-taking, interruptions</li>
+        <li><b>Latency</b>Time to first audio, prompt caching, failover</li>
+        <li><b>Concurrency</b>Dial scheduling, per-carrier and per-model limits</li>
+        <li><b>Agent infrastructure</b>LiveKit Agents, AWS ECS, Redis, capacity</li>
+        <li><b>Observability</b>OpenTelemetry, Grafana, Sentry, per-turn traces</li>
+      </ul>
+      <div class="stats" aria-label="Highlights">
+        <div class="stat"><b data-count="969738" data-format="us">969,738</b><span>calls on the busiest day</span></div>
+        <div class="stat"><b data-count="12" data-suffix="+">12+</b><span>banks and lenders on one agent</span></div>
+        <div class="stat"><b>~2×</b><span>dial throughput from the same lines</span></div>
+        <div class="stat"><b data-count="5">5</b><span>contributions to LiveKit</span></div>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="impact" aria-labelledby="impact-label">
+      <h2 class="sec-label" id="impact-label">Impact</h2>
+      <div class="sec-head">
+        <span class="kicker">Impact</span>
+        <h2>What the engineering did for the product and the business</h2>
+        <p>Engineering numbers say what changed in the system. Product numbers say what the agent did differently for borrowers. Business numbers say what it cost. Each figure is labelled by how it was established.</p>
+        <div class="legend-ev"><span><span class="ev m">Measured</span>our metrics or a controlled test</span><span><span class="ev r">Reported</span>billing or business figures, not normalised</span><span><span class="ev e">Estimate</span>arithmetic from measured figures</span></div>
+      </div>
+      <div class="hero-pair">
+        <article class="hero">
+          <div class="hero-top"><span class="k">ElevenLabs TTS bill, per month</span><span class="ev r">Reported</span></div>
+          <div class="num">~$13K → ~$7K</div>
+          <div class="ba" aria-hidden="true">
+            <div class="ba-row"><span>before</span><div class="track"><i style="--w:100%"></i></div><span class="v">~$13K</span></div>
+            <div class="ba-row"><span>after</span><div class="track"><i class="after" style="--w:54.5%"></i></div><span class="v">~$7K</span></div>
+          </div>
+          <p class="sub">About <strong>$6K a month</strong> lower (~45%) after the TTS line cache rolled out.</p>
+          <p class="note">From billing: ₹11 lakh → ₹6 lakh a month, at ~₹85 per US$, not normalised for call volume. Against a control group, the cache alone measured ~12.5% of synthesis saved.</p>
+          <a class="go-link" href="#c-tts">Case study →</a>
+        </article>
+        <article class="hero">
+          <div class="hero-top"><span class="k">Handoff to human collectors</span><span class="ev r">Reported</span></div>
+          <div class="num">+30% <small>collection efficiency</small></div>
+          <p class="sub">Hard conversations go to a free human collector with the full context, instead of failing.</p>
+          <p class="note">A product-level outcome the team saw with live handoff; I built the transfer mechanism. The conversion rate of transferred calls on their own isn't broken out here.</p>
+          <a class="go-link" href="#c-handoff">Case study →</a>
+        </article>
+      </div>
+      <div class="groups">
+        <div class="group">
+          <h3>Efficiency &amp; cost <span class="ev m">Measured</span></h3>
+          <p class="q">How much capacity and compute each call takes</p>
+          <ul>
+            <li><a href="#c-cpu"><b>72% → 50%</b><span class="d">fleet CPU at the same traffic</span></a></li>
+            <li><a href="#c-cpu"><b>+25–35%</b><span class="d">calls per server on the same fleet</span></a></li>
+            <li><a href="#c-scheduler"><b>4.2 → 0.1–0.3 s</b><span class="d">per scheduling round</span></a></li>
+            <li><a href="#c-scheduler"><b>10–13 → ~23 / s</b><span class="d">dials across the fleet, same carrier limits</span></a></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Product &amp; reach <span class="ev m">Measured</span></h3>
+          <p class="q">How many borrowers the agent reaches, and how</p>
+          <ul>
+            <li><a href="#about"><b>969,738</b><span class="d">calls on the busiest day, for 12+ lenders</span></a></li>
+            <li><a href="#c-ring"><b>15,558</b><span class="d">answered calls no longer cancelled while ringing</span></a></li>
+            <li><a href="#c-lines"><b>4.0 → 8.05 / s</b><span class="d">real dials once idle lines were freed</span></a></li>
+            <li><a href="#c-handoff"><b>13/20 → 0/30</b><span class="d">voicemails wrongly sent to collectors, in replay</span></a></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Reliability &amp; observability <span class="ev m">Measured</span></h3>
+          <p class="q">Whether conversations finish, and how fast we learn why not</p>
+          <ul>
+            <li><a href="#c-fallback"><b>944 → 52</b><span class="d">healthy calls closed in 30 minutes</span></a></li>
+            <li><a href="#c-outcomes"><b>81 / 7,135</b><span class="d">analyses failed at peak, each reported; ~2,900 had been lost in one day</span></a></li>
+            <li><a href="#c-fallback"><b>~90,000</b><span class="d">rate limits a day that dashboards had hidden</span></a></li>
+            <li><a href="#c-watchdog"><b>38 s → 4 s</b><span class="d">longest silence on a stuck call, replayed</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" aria-labelledby="exp-label">
+      <h2 class="sec-label" id="exp-label">Experience</h2>
+      <div class="sec-head">
+        <span class="kicker">Experience</span>
+        <h2>Production voice AI, since May 2025</h2>
+      </div>
+      <div class="list">
+        <article class="item">
+          <div class="when">Jun 2026 — Now</div>
+          <div>
+            <h3>AI Engineer <span class="at">· Ignosis AI</span></h3>
+            <ul>
+              <li>Own an LLM voice agent for 12+ banks and lenders end to end: agent, Java backend, SIP telephony, AWS, releases and incidents. It has grown from <strong>50k to about 1M calls a day</strong>.</li>
+              <li>Built live handoff to human collectors; collection efficiency rose <strong>30%</strong> with it.</li>
+              <li>Keep replies under <strong>800 ms</strong> with a fine-tuned Gemma small language model on AWS SageMaker, prompt caching and TTS caching.</li>
+              <li>Built a TTS line cache; the ElevenLabs bill went from about <strong>$13K to $7K a month</strong> after rollout.</li>
+              <li>Removed two scheduler bottlenecks: rounds from <strong>4 s to under 0.3 s</strong>, roughly doubling dials from the same carrier limits.</li>
+              <li>Found that most fleet CPU went to calls nobody answered: <strong>72% → 50%</strong>, 25–35% more calls per server.</li>
+              <li>Metric alerts into Slack, an investigation agent that explains what changed, and a rate-limited queue that stopped up to <strong>2,900 call outcomes a day</strong> being lost.</li>
+            </ul>
+            <div class="pills"><span>Python</span><span>LiveKit</span><span>Java · Spring Boot</span><span>SIP</span><span>Redis</span><span>AWS ECS</span><span>OpenTelemetry</span><span>ClickHouse</span></div>
+          </div>
+        </article>
+        <article class="item">
+          <div class="when">May 2025 — Jun 2026</div>
+          <div>
+            <h3>AI Engineer <span class="at">· Core Cognitics</span></h3>
+            <ul>
+              <li>Technical owner for <strong>Naseem Healthcare, Burjeel and Microminder</strong>, from scoping to go-live and live support.</li>
+              <li>Co-led a multi-tenant voice AI platform on LiveKit and SIP serving <strong>10k+ calls a day</strong> across healthcare and automotive.</li>
+              <li>Built the medical agents' tool layer (find a doctor, open slots, book), retrieval for basic knowledge, outbound follow-up calls and handoff to a human.</li>
+              <li>Deployed the voice agents on Kubernetes with Helm charts, connected the first client's phone system to a UK SIP trunk over a VPN, and set up metric alerts into Microsoft Teams.</li>
+            </ul>
+            <div class="pills"><span>Python</span><span>Spring Boot</span><span>React</span><span>LiveKit</span><span>SIP</span><span>Kubernetes</span><span>Helm</span><span>VPN</span><span>MCP</span><span>RAG</span><span>Multilingual</span><span>FastAPI</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- OPEN SOURCE -->
+    <section id="open-source" aria-labelledby="os-label">
+      <h2 class="sec-label" id="os-label">Open source</h2>
+      <div class="sec-head">
+        <span class="kicker">Open source</span>
+        <h2>Contributions to LiveKit Agents and SIP</h2>
+        <p>LiveKit is the open-source framework our agents run on. When something broke for us at scale, I fixed it in the framework so it's fixed for everyone.</p>
+        <div class="os-sum">
+          <div class="os-count"><span>5 contributions</span><span class="m">2 merged</span><span>3 in review</span></div>
+          <a class="go-link" href="https://github.com/AKomplished-bug" target="_blank" rel="noopener" style="font:500 12.5px/1 var(--mono);color:var(--accent)">github.com/AKomplished-bug ↗</a>
+        </div>
+      </div>
+      <div class="os-grid">
+        <article class="pr">
+          <div class="pr-top"><span class="area">Tool-call streaming</span><span class="state merged">Merged</span></div>
+          <h3>Don't crash when a tool call arrives without its name first</h3>
+          <dl>
+            <dt>Problem</dt><dd>One LLM provider streamed a tool call's arguments before its name, 12 times out of 12 in my tests. The framework assumed the name came first and crashed mid-call, about 477 times in our logs.</dd>
+            <dt>Fix</dt><dd>Accept either order.</dd>
+          </dl>
+          <div class="links"><a href="https://github.com/livekit/agents/pull/8249" target="_blank" rel="noopener">livekit/agents #8249 ↗</a></div>
+        </article>
+        <article class="pr">
+          <div class="pr-top"><span class="area">SIP race condition</span><span class="state merged">Merged</span></div>
+          <h3>Fix a crash when a phone call hangs up during track setup</h3>
+          <dl>
+            <dt>Problem</dt><dd>If the SIP caller disconnected while their audio track was being published, the two events raced and raised a KeyError. At our call volume that happened constantly.</dd>
+            <dt>Fix</dt><dd>Guard the remote-track handlers against a disconnect that lands first.</dd>
+          </dl>
+          <div class="links"><a href="https://github.com/livekit/python-sdks/pull/758" target="_blank" rel="noopener">livekit/python-sdks #758 ↗</a></div>
+        </article>
+        <article class="pr">
+          <div class="pr-top"><span class="area">Tool speech latency</span><span class="state">Open</span></div>
+          <h3>Speak before using a tool</h3>
+          <dl>
+            <dt>Problem</dt><dd>When the model says "let me check that for you" and then calls a tool, that sentence waited for the tool to finish.</dd>
+            <dt>Fix</dt><dd>Send the sentence to TTS as soon as the tool call starts, removing about a second of dead air.</dd>
+          </dl>
+          <div class="links"><a href="https://github.com/livekit/agents/pull/6387" target="_blank" rel="noopener">livekit/agents #6387 ↗</a></div>
+        </article>
+        <article class="pr">
+          <div class="pr-top"><span class="area">SIP failure propagation</span><span class="state">Open</span></div>
+          <h3>Tell the agent why a phone call failed</h3>
+          <dl>
+            <dt>Problem</dt><dd>When a call fails, the phone network says why (busy, declined, unreachable), but agents never saw it, so every failure looked like "no answer".</dd>
+            <dt>Fix</dt><dd>Publish the SIP status code and text to the room as participant attributes, so agents can act on it and report it correctly.</dd>
+          </dl>
+          <div class="links"><a href="https://github.com/livekit/sip/pull/872" target="_blank" rel="noopener">livekit/sip #872 ↗</a><a href="https://github.com/livekit/protocol/pull/1823" target="_blank" rel="noopener">livekit/protocol #1823 ↗</a></div>
+        </article>
+        <article class="pr">
+          <div class="pr-top"><span class="area">Worker capacity</span><span class="state">Open</span></div>
+          <h3>Show when a worker is full</h3>
+          <dl>
+            <dt>Problem</dt><dd>Nothing counted how often a worker turned calls away at capacity.</dd>
+            <dt>Fix</dt><dd>A counter for full-capacity transitions, the signal you need to scale out before callers notice.</dd>
+          </dl>
+          <div class="links"><a href="https://github.com/livekit/agents/pull/6389" target="_blank" rel="noopener">livekit/agents #6389 ↗</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CASE STUDIES -->
+    <section id="work" aria-labelledby="work-label">
+      <h2 class="sec-label" id="work-label">Case studies</h2>
+      <div class="sec-head">
+        <span class="kicker">Case studies</span>
+        <h2>What breaks when voice agents meet real phone lines</h2>
+        <p>Each story opens with the problem, how I found it, what changed and the result. The full investigation is one click further down.</p>
+      </div>
+
+      <!-- 01 SCALE -->
+      <div class="area" id="scale">
+        <div class="area-head">
+          <span class="kicker">01 · Dialling at scale</span>
+          <h2>Placing a million calls a day without breaking anything</h2>
+          <p>Every carrier allows only so many lines and new calls a second, and every LLM only so many conversations at once. The dialler has to respect all of it.</p>
+        </div>
+
+        <article class="case" id="c-scheduler">
+          <h3>The scheduler spent most of every round just counting</h3>
+          <p class="sum">After we raised a carrier's limits, it started dialling slower, not faster.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>Rounds took 4.0–4.6 s, about 3.3 s of it counting live calls by scanning half a million Redis keys.</dd></div>
+              <div><dt>Investigation</dt><dd>When throughput dipped again, round time against calls per round was a straight line (r = 0.94): per-call work on the single scheduler thread.</dd></div>
+              <div><dt>Fix</dt><dd>Self-expiring sorted sets per carrier and model; each call's blocking S3 read moved onto the dial threads.</dd></div>
+              <div><dt>Result</dt><dd>10–13 → ~23 dials a second across the fleet; +55% dials a minute on the main carrier.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>Lines and calls-per-second the carriers allow stop sitting idle while borrowers wait in the queue.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>More dial attempts in the same calling window, so more chances to reach the right borrower and get a promise to pay. Telephony savings depend on each carrier's billing, so I don't claim one.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Scheduler round time">
+              <span class="k">One scheduling round</span>
+              <div class="big"><b>4.2 s → 0.1–0.3 s</b></div>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>before</span><div class="track"><i style="--w:100%"></i></div><span class="v">4.2 s</span></div>
+                <div class="ba-row"><span>after</span><div class="track"><i class="after" style="--w:4.8%"></i></div><span class="v">0.1–0.3</span></div>
+              </div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>Dial path, with the two fixes</figcaption>
+            <ol>
+              <li><span>Redis queue</span></li>
+              <li><span class="hl">Scheduler round<small>count → pick</small></span></li>
+              <li><span>Carrier limiter<small>lines · calls/s</small></span></li>
+              <li><span class="hl">Dial threads<small>+ S3 read</small></span></li>
+              <li><span>LiveKit SIP</span></li>
+              <li><span>Carrier</span></li>
+            </ol>
+          </figure>
+          <figure class="flow chain">
+            <figcaption>Impact chain <em>· the last step is an opportunity, not a measured uplift</em></figcaption>
+            <ol><li><span>Faster rounds</span></li><li><span>Lines and CPS fully used</span></li><li><span>More dials per day</span></li><li><span class="out">More chances at RPC and PTP</span></li></ol>
+          </figure>
+          <p class="mine"><b>My part</b>Found both bottlenecks and replaced the counting and the S3 read.</p>
+          <details class="deep">
+            <summary>Deep dive <small>the full investigation</small></summary>
+            <div class="deep-body prose">
+              <p>The scheduler works in rounds: count how many calls are live on each carrier, pick how many more it can start, dial them. To count live calls it scanned Redis, which by then held about half a million keys. Each round took 4.0 to 4.6 seconds, and roughly 3.3 seconds of that was the counting. With one round every few seconds, one carrier was capped at about 9 dials a second no matter how many lines we bought.</p>
+              <p>I replaced the scans with sorted sets, one per carrier and per model, where each live call is an entry that expires on its own. Counting became a single cheap lookup.</p>
+              <p>A few weeks later throughput dipped again. This time I plotted round time against the number of calls picked per round and got an almost perfect straight line: about 0.11 seconds per call (r = 0.94). That pointed at something done once per call on the scheduler's single thread, and it was a blocking read from S3 to fetch each call's request. Moving that read onto the parallel dialling threads fixed it.</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="case" id="c-lines">
+          <h3>Most of the phone lines were held by calls no agent would join</h3>
+          <p class="sum">We had 28,000 calls waiting and couldn't use the lines we were paying for.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>The carrier's gauge said every line was busy, but real calls in progress were far fewer.</dd></div>
+              <div><dt>Investigation</dt><dd>Seven data sources agreed on one cause: rooms the AI agent never joined, each holding a line for 35 s.</dd></div>
+              <div><dt>Fix</dt><dd>Deadline cut to 15 s the same day; later the agent itself dials, after one atomic claim in Redis.</dd></div>
+              <div><dt>Result</dt><dd>4.0 → 8.05 real dials a second the same day, and nobody is ever rung twice.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>Lines we were already paying for carried real conversations again.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Who held the carrier's 150 lines">
+              <span class="k">The carrier's 150 lines</span>
+              <div class="big"><b>105 / 150</b><span>held by rooms no agent joined</span></div>
+              <div class="track stack" style="height:12px" aria-hidden="true"><i style="--w:70%"></i><i class="after" style="--w:30%"></i></div>
+              <div class="legend"><span style="--c:var(--before)">105 empty rooms</span><span style="--c:var(--accent)">45 real calls</span></div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>Who dials first</figcaption>
+            <div class="pair">
+              <div><span class="row-lab">Before</span><ol><li><span>Scheduler dials</span></li><li><span>Phone rings</span></li><li><span class="bad">Wait up to 35 s for an agent</span></li></ol></div>
+              <div><span class="row-lab">After</span><ol><li><span>Agent joins room</span></li><li><span class="hl">One claim in Redis</span></li><li><span>Agent dials</span></li><li><span>Phone rings</span></li></ol></div>
+            </div>
+          </figure>
+          <p class="mine"><b>My part</b>The investigation, and moving the dial into the agent.</p>
+          <details class="deep">
+            <summary>Deep dive <small>the seven sources</small></summary>
+            <div class="deep-body prose">
+              <p>Our dashboards disagreed with each other. The carrier's channel gauge said we were full, but real calls in progress were far fewer. I pulled seven sources together (channel gauges, scheduler logs, limiter rejections, requeue counters) and found the only way they all agreed: about 105 of the carrier's 150 lines were held by rooms where the AI agent never arrived. Each such call was requeued, about three a second, and each held its line for 35 seconds before we gave up on it.</p>
+              <p>Shortening that deadline to 15 seconds gave the lines back. Later I went further and moved the dial itself into the agent, so the phone only rings once an agent is actually in the room and ready to speak. One atomic claim in Redis decides who dials, so nobody is ever rung twice, and a background reconciler catches the rare call an agent drops.</p>
+            </div>
+          </details>
+        </article>
+
+        <details class="also">
+          <summary>Also in this area <small>4 more</small></summary>
+          <ul>
+            <li><b>A Redis limiter for every carrier.</b><span>Concurrent lines and calls per second, each reservation a single Lua script so it stays correct on clustered Redis. We once hit 56 calls on a 55-line trunk because a carrier frees a line a moment after hang-up, so released lines now cool off for 3 seconds before reuse.</span></li>
+            <li><b>Dialling only as fast as the models can talk.</b><span>I showed our LLM limit was really about 40 requests in flight, not 300 a minute, and that only about 3.4% of dials were being answered. The dialler now counts live conversations through per-call heartbeats and dials ahead by the measured answer rate.</span></li>
+            <li><b>Fair priorities.</b><span>Lower-priority lists had waited 7+ hours behind urgent ones. A guaranteed share now goes to the lowest priorities first.</span></li>
+            <li><b>Calling hours, checked twice.</b><span>Each call is checked against its lender's calling window when it's queued and again right before dialling, so a call that waited too long never goes out late.</span></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 02 HANDOFF -->
+      <div class="area" id="handoff">
+        <div class="area-head">
+          <span class="kicker">02 · Human handoff</span>
+          <h2>The agent doesn't have to win every conversation</h2>
+          <p>Some borrowers need negotiation, empathy or a judgement call. The agent's job is to recognise that and get them to a person without dropping the call.</p>
+        </div>
+
+        <article class="case" id="c-handoff">
+          <h3>Handing hard conversations to human collectors</h3>
+          <p class="sum">Instead of letting a difficult call fail, the agent transfers it live, with everything said so far.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>An AI-only call that needs negotiation either goes in circles or ends, and that borrower is lost for the day.</dd></div>
+              <div><dt>Engineering</dt><dd>The agent confirms it has the right borrower, reserves a collector who's free, holds the line and transfers with the full conversation. The post-call analysis waits for the human leg, so the outcome covers the whole call.</dd></div>
+              <div><dt>Guard-rail</dt><dd>Replaying the exact model request reproduced voicemails being transferred 13 and 6 times out of 20. A prompt fix took it to 0 of 30, backed by a code guard, so collectors only get real people.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>Routine calls stay with the agent; hard ones reach a person mid-conversation instead of ending.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>Collection efficiency rose 30% with live handoff. <span class="ev r">Reported</span> A team-level product outcome; the transferred cohort's own conversion isn't broken out here.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Handoff results">
+              <span class="k">Collection efficiency</span>
+              <div class="big"><b>+30%</b><span>with live handoff</span></div>
+              <div class="sub-m"><b>13/20 → 0/30</b><span>voicemails wrongly transferred, in replay</span></div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>The transfer</figcaption>
+            <ol>
+              <li><span>Agent conversation</span></li>
+              <li><span class="hl">Needs a human?</span></li>
+              <li><span>Right borrower confirmed</span></li>
+              <li><span>Free collector reserved</span></li>
+              <li><span>Line held</span></li>
+              <li><span class="hl">Transfer with context</span></li>
+              <li><span>Outcome after the human leg</span></li>
+            </ol>
+          </figure>
+          <figure class="flow chain">
+            <figcaption>Impact chain</figcaption>
+            <ol><li><span>Agent handles routine calls</span></li><li><span>Hard cases detected</span></li><li><span>Collector negotiates</span></li><li><span class="out">+30% collection efficiency</span></li></ol>
+          </figure>
+          <p class="mine"><b>My part</b>Built the transfer mechanism: the handoff decision, reserving a collector, holding and transferring the call with its context.</p>
+        </article>
+      </div>
+
+      <!-- 03 COMPUTE -->
+      <div class="area" id="compute">
+        <div class="area-head">
+          <span class="kicker">03 · CPU and capacity</span>
+          <h2>Most of our CPU went on calls nobody answered</h2>
+          <p>Agent servers ran hot and turned calls away while serving only a few real conversations.</p>
+        </div>
+
+        <article class="case" id="c-cpu">
+          <h3>Following the CPU to one import</h3>
+          <p class="sum">Agent CPU tracked how many calls we dialled, not how many people picked up.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Investigation</dt><dd>CPU regressed against dials: about 2.7 CPU-seconds per dial, answered or not, and ~95% of call processes are thrown away unanswered.</dd></div>
+              <div><dt>Reproduced</dt><dd>A local replica and a start-up profile: one import took 1,423 of 1,498 ms on every call.</dd></div>
+              <div><dt>Fix</dt><dd>Load it only for calls that use it.</dd></div>
+              <div><dt>Result</dt><dd>+25–35% calls per server, at fleet CPU of about 50% instead of 72%.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>Calls requeued for lack of an agent fell from 3,500 to 10 per 10 minutes, so calls go out when they're scheduled.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>Growth was absorbed by the same fleet: the same workload needs roughly 20–26% fewer tasks. <span class="ev e">Estimate</span> The ECS bill itself wasn't measured separately.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Fleet CPU and start-up time">
+              <span class="k">Fleet CPU, same traffic</span>
+              <div class="big"><b>~72% → ~50%</b></div>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>start</span><div class="track"><i style="--w:100%"></i></div><span class="v">1,498 ms</span></div>
+                <div class="ba-row"><span>import</span><div class="track"><i class="after" style="--w:95%"></i></div><span class="v">1,423 ms</span></div>
+              </div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>The life of a dial, before</figcaption>
+            <ol>
+              <li><span>Dial</span></li>
+              <li><span>New process</span></li>
+              <li><span class="hl">Load agent, VAD, telemetry<small>1,498 ms</small></span></li>
+              <li><span>Ring</span></li>
+              <li><span class="bad">~95% never answered</span></li>
+            </ol>
+          </figure>
+          <figure class="flow chain">
+            <figcaption>Impact chain <em>· capacity measured; the cost step is an estimate</em></figcaption>
+            <ol><li><span>Less CPU per call</span></li><li><span>More calls per task</span></li><li><span>Fewer tasks for the same volume</span></li><li><span class="out">Lower compute cost per call</span></li></ol>
+          </figure>
+          <p class="mine"><b>My part</b>The investigation: the regression, the local replica and the start-up profile.</p>
+          <details class="deep">
+            <summary>Deep dive <small>where the CPU went, and an earlier pass</small></summary>
+            <div class="deep-body prose">
+              <p>I joined the servers' CPU with our own load and dial metrics in 30-minute buckets and fitted a regression per server and for the fleet. Every dial cost about 2.7 CPU-seconds, answered or not. The reason is how LiveKit works: each dial gets a fresh process that loads the whole agent, the voice-activity model and the telemetry, and about 95% of those processes are thrown away because nobody answers. At least 85% of the fleet's CPU was going to calls that never happened.</p>
+              <div class="chart">
+                <span class="cap">Where the fleet's CPU went</span>
+                <div class="track stack" style="height:12px"><i style="--w:85%"></i><i class="after" style="--w:15%"></i></div>
+                <div class="legend"><span style="--c:var(--before)">≥85% calls nobody answered</span><span style="--c:var(--accent)">≤15% real conversations</span></div>
+              </div>
+              <p>I rebuilt that locally in Docker to measure a single unanswered call: 1.25 CPU-seconds, and nearly half of it spent just waiting for the phone to ring.</p>
+              <h4>The import nobody needed</h4>
+              <p>Breaking each process's start-up into steps showed one line dominating: importing a workflow engine and its machine-learning dependencies took 1,423 ms of a 1,498 ms start-up, on every call, even though most calls never use it. Loading it only for calls that need it was a tiny change: fleet CPU went from about 72% to 50% at the same traffic, servers took 25–35% more calls, and calls requeued for lack of an agent fell from 3,500 to 10 per 10 minutes.</p>
+              <p>An earlier pass in September, moving other heavy libraries behind feature flags and turning off a monitoring integration that silently imported them, had already cut per-call CPU from 1.92 s to 0.86 s (−55%) and peak memory by 74 MB.</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="case" id="c-threads">
+          <h3>Running calls as threads instead of processes <span class="tag-note">Canary</span></h3>
+          <p class="sum">If every call costs a process, what if calls shared one?</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>Thread mode used 60% less CPU per call locally, but the first canary took 263–325 calls in a minute and crashed.</dd></div>
+              <div><dt>Investigation</dt><dd>Shared locks stall calls before the CPU fills, so the load signal never says stop. A load simulator I built reproduced it at 40–63 calls.</dd></div>
+              <div><dt>Fix</dt><dd>Cap each server by job count as well as CPU: at 28 calls, no stalls or crashes.</dd></div>
+              <div><dt>Trade-off</dt><dd>Slower worst-case replies, being worked on before rollout.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Canary, thread mode against process mode">
+              <span class="k">Canary vs process mode</span>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>CPU</span><div class="track"><i style="--w:67%"></i></div><span class="v">67%</span></div>
+                <div class="ba-row"><span></span><div class="track"><i class="after" style="--w:45%"></i></div><span class="v">~45%</span></div>
+                <div class="ba-row"><span>Mem</span><div class="track"><i style="--w:58%"></i></div><span class="v">58%</span></div>
+                <div class="ba-row"><span></span><div class="track"><i class="after" style="--w:20%"></i></div><span class="v">~20%</span></div>
+              </div>
+              <div class="legend"><span style="--c:var(--before)">processes</span><span style="--c:var(--accent)">threads</span></div>
+            </aside>
+          </div>
+          <details class="deep">
+            <summary>Deep dive <small>the crash and the simulator</small></summary>
+            <div class="deep-body prose">
+              <p>Locally, thread mode cut an unanswered call from 1.25 to 0.49 CPU-seconds (−60%). The first production canary then accepted 263 to 325 calls in about a minute and crashed: in thread mode, calls block each other on shared locks long before the CPU fills up, so the CPU-based load signal never tells the server to stop taking work.</p>
+              <p>I built a load simulator with fake voice providers, a ramp generator and crash injection, reproduced the crash at 40 to 63 concurrent calls, and capped each server by job count as well as CPU. Capped at 28 calls, it ran with no stalls or crashes. On the canary, CPU sat around 45% against 67% for process mode and memory around 20% against 58%, at the cost of slower worst-case replies, which is what we're working on before rolling it out.</p>
+            </div>
+          </details>
+        </article>
+
+        <details class="also">
+          <summary>Also in this area <small>3 more</small></summary>
+          <ul>
+            <li><b>Every deploy was dropping every live call.</b><span>The container's first process was a shell that swallowed the shutdown signal, so the agent never knew to finish its calls. Fixed the entrypoint and gave tasks a 90-second drain.</span></li>
+            <li><b>A memory leak in the welcome-message cache.</b><span>Personalised greetings were cached forever: 2,825 new entries against 205 hits. Replaying 1,500 calls grew memory by 775 MB; with a bounded cache it levels off around 235 MB.</span></li>
+            <li><b>Autoscaling that failed every morning.</b><span>Traced about 1,250 abandoned calls in a week to a scaling policy that had made 0 successful scale-outs and 25 failed ones, and handed infra the exact fix.</span></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 03 LATENCY -->
+      <div class="area" id="speed">
+        <div class="area-head">
+          <span class="kicker">04 · Latency and TTS cost</span>
+          <h2>Making the agent answer like a person</h2>
+          <p>Each reply goes through speech-to-text, a language model and text-to-speech. On a phone line, anything over a second feels like the call dropped.</p>
+        </div>
+
+        <article class="case" id="c-budget">
+          <h3>Holding replies under 800 ms</h3>
+          <p class="sum">On a phone line, a reply that takes over a second feels like the call dropped. Every stage between the caller finishing and the agent speaking has to be short.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Model</dt><dd>A small language model, a fine-tuned Gemma running on AWS SageMaker, answers the conversation instead of a large hosted model.</dd></div>
+              <div><dt>Prompt caching</dt><dd>Prompts are ordered so the fixed part is cached. Turns at least 90% cached got their first token in 212 ms at the median, against 3,118 ms under 30% cached; regional-language agents went from 58–67% cached to 94–99%. <span class="ev m">Measured</span></dd></div>
+              <div><dt>TTS caching</dt><dd>Scripted lines play from cache in about 1 ms instead of about 195 ms of live synthesis. <span class="ev m">Measured</span></dd></div>
+              <div><dt>Turn detection</dt><dd>Per-turn records showed our own wait for the end of the turn (p95 1,034 ms) mattered more than the speech-to-text vendor (p95 413 ms). <span class="ev m">Measured</span></dd></div>
+              <div><dt>Failover</dt><dd>A stuck TTS request fails over after 2 s instead of 10 s, and a stalled model endpoint after 3 s instead of 12 s, so one slow provider doesn't sink the reply.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>Replies come back in under 800 ms, fast enough that the call feels like a conversation. <span class="ev r">Reported</span></dd></div>
+            </dl>
+            <aside class="metric" aria-label="Reply latency">
+              <span class="k">Reply latency</span>
+              <div class="big"><b>&lt; 800 ms</b><span>maintained in production · reported</span></div>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>&lt;30%</span><div class="track"><i style="--w:100%"></i></div><span class="v">3,118 ms</span></div>
+                <div class="ba-row"><span>≥90%</span><div class="track"><i class="after" style="--w:6.8%"></i></div><span class="v">212 ms</span></div>
+              </div>
+              <div class="sub-m"><span>median first token by share of prompt cached · measured</span></div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>The reply path, and what keeps each step short</figcaption>
+            <ol>
+              <li><span>Caller stops<small>turn detection</small></span></li>
+              <li><span class="hl">Fine-tuned Gemma SLM<small>SageMaker · cached prompt</small></span></li>
+              <li><span class="hl">TTS<small>cached line or live, capped retries</small></span></li>
+              <li><span>First audio</span></li>
+            </ol>
+          </figure>
+          <p class="mine"><b>My part</b>Prompt caching, the TTS line cache, the per-turn latency records and the failover caps. Holding the 800 ms line is a team effort.</p>
+        </article>
+
+        <article class="case" id="c-tts">
+          <h3>Cutting the TTS bill by reusing the agent's own voice</h3>
+          <p class="sum">Most of what a collections agent says is scripted. So why synthesise "Namaste, main Rohit bol raha hoon" from scratch a million times a day?</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>Every scripted line was synthesised from scratch on every call, and ElevenLabs had grown to about $13K (₹11 lakh) a month.</dd></div>
+              <div><dt>Engineering</dt><dd>Lines extracted from the prompt, synthesised per voice, versioned in S3 and cached on every agent. The model writes a tag like <code>[L12]</code> to play one.</dd></div>
+              <div><dt>Engineering impact</dt><dd>First audio ~195 ms → ~1 ms for cached lines and 61–66% fewer LLM output tokens in evals. Against a control group the cache alone saved about 12.5% of synthesis. <span class="ev m">Measured</span></dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>Scripted lines start instantly, on ElevenLabs, Smallest and Sarvam voices.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>The ElevenLabs bill went from about $13K to $7K a month after rollout, roughly $6K less. <span class="ev r">Reported</span> Billing figures, not normalised for call volume, so more than the cache may be behind the full drop.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Monthly ElevenLabs bill">
+              <span class="k">ElevenLabs bill</span>
+              <div class="big"><b>~$13K → ~$7K</b><span>a month, after rollout · reported</span></div>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>before</span><div class="track"><i style="--w:100%"></i></div><span class="v">~$13K</span></div>
+                <div class="ba-row"><span>after</span><div class="track"><i class="after" style="--w:54.5%"></i></div><span class="v">~$7K</span></div>
+              </div>
+              <div class="sub-m"><b>~195 → ~1 ms</b><span>to first audio for cached lines · measured</span></div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>How a cached line gets spoken</figcaption>
+            <ol>
+              <li><span>Prompt</span></li>
+              <li><span>Fixed lines</span></li>
+              <li><span>Audio per sentence, per voice</span></li>
+              <li><span>S3, versioned</span></li>
+              <li><span>Agent cache</span></li>
+              <li><span class="hl">Model writes [L12] → audio plays</span></li>
+            </ol>
+          </figure>
+          <figure class="flow chain">
+            <figcaption>Impact chain <em></em></figcaption>
+            <ol><li><span>Cached lines</span></li><li><span>Fewer synthesis requests</span></li><li><span>Lower ElevenLabs usage</span></li><li><span class="out">Lower cost per conversation</span></li></ol>
+          </figure>
+          <p class="mine"><b>My part</b>Designed and built it end to end: line extraction, the versioned audio store, the agent cache, the tagging scheme and the measurement.</p>
+          <details class="deep">
+            <summary>Deep dive <small>pipeline, tag-rate experiments</small></summary>
+            <div class="deep-body prose">
+              <ol>
+                <li><strong>Find the lines.</strong> The backend reads each agent's prompt and picks out the lines meant to be said word for word, skipping any with an amount, date or name in them.</li>
+                <li><strong>Record them once.</strong> Each line is split into sentences and synthesised in the agent's exact voice and speed for ElevenLabs, Smallest and Sarvam voices. The audio goes to S3 under a version tied to the prompt and the voice, and sentences that didn't change are copied instead of regenerated.</li>
+                <li><strong>Ship them to the agents.</strong> Running agents pick up new versions every couple of minutes and keep them on disk and in memory.</li>
+                <li><strong>Let the model point at a line.</strong> Each fixed line gets a short tag like <code>[L12]</code> in the prompt. When the model writes the tag, the agent plays the recording. Anything in the model's own words is still spoken live.</li>
+              </ol>
+              <h4>Measuring it honestly</h4>
+              <p>The headline saving on synthesis looked like 32%, but against a control group the real figure was about 12.5%. The gap is the model: it often writes a line out in words instead of tagging it. A prompt A/B raised the tag rate from 31% to 49% on one model, and an experiment of 600 model calls comparing five tagging formats showed that matching plain sentences against the cache would recover more than any format change.</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="case" id="c-sagemaker">
+          <h3>A self-hosted model behind the standard client</h3>
+          <p class="sum">Gemma on AWS SageMaker as a drop-in for the hosted LLMs.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>SageMaker uses its own signed requests and AWS event streams, not OpenAI-style streaming.</dd></div>
+              <div><dt>Engineering</dt><dd>A small transport under the standard OpenAI client signs requests and converts the stream, so fallbacks and tool calls work unchanged.</dd></div>
+              <div><dt>Result</dt><dd>0.63 s to first token on a 90,000-character prompt; a stalled endpoint fails over after 3 s instead of 12 s.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="SageMaker results">
+              <span class="k">First token</span>
+              <div class="big"><b>0.63 s</b><span>90k-character prompt, after the first turn</span></div>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>stall</span><div class="track"><i style="--w:100%"></i></div><span class="v">12 s</span></div>
+                <div class="ba-row"><span>now</span><div class="track"><i class="after" style="--w:25%"></i></div><span class="v">3 s</span></div>
+              </div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>Request path</figcaption>
+            <ol>
+              <li><span>Agent's OpenAI client</span></li>
+              <li><span class="hl">Signing transport<small>event stream → tokens</small></span></li>
+              <li><span>SageMaker endpoint</span></li>
+              <li><span>Gemma</span></li>
+            </ol>
+          </figure>
+          <details class="deep">
+            <summary>Deep dive <small>the transport</small></summary>
+            <div class="deep-body prose">
+              <p>The model sits behind an AWS SageMaker endpoint, which speaks its own signed request format and streams responses as an AWS event stream. Instead of writing a new integration, I wrote a small transport underneath the standard OpenAI client that signs each request and turns the event stream back into normal streaming tokens. Everything above it, including fallbacks and tool calls, works unchanged. With our full 90,000-character production prompt, the first token arrives in 0.63 s after the first turn, and a stalled endpoint now gives up after 3 s instead of 12 s so the next provider can answer.</p>
+            </div>
+          </details>
+        </article>
+
+        <details class="also">
+          <summary>Also in this area <small>3 more</small></summary>
+          <ul>
+            <li><b>A record of every turn.</b><span>One line per reply joining turn detection, the model and speech synthesis, with the providers' own request IDs. It showed the slow part wasn't the speech-to-text vendor (p95 413 ms) but our own wait for the end of the turn (p95 1,034 ms).</span></li>
+            <li><b>Charts that told the truth.</b><span>With default histogram buckets our dashboard showed a p90 of 4.5 s when the real p90 was about 0.7 s. Fixed the buckets.</span></li>
+            <li><b>Capped text-to-speech retries.</b><span>A stuck speech request could hold a reply for 10 s before failing over. Capped at 2 s against a normal 110–250 ms.</span></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 04 CONVERSATION -->
+      <div class="area" id="conversation">
+        <div class="area-head">
+          <span class="kicker">05 · Turn-taking</span>
+          <h2>Listening like a person on the phone</h2>
+          <p>Voice activity detection, turn-taking and interruptions decide whether a call feels natural or robotic.</p>
+        </div>
+
+        <article class="case" id="c-backchannel">
+          <h3>Knowing when "haan" isn't an interruption</h3>
+          <p class="sum">People say "haan", "hmm" and "ok" while someone else is talking. It means "go on". Our agent heard "stop".</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>The agent treated "haan" as an interruption and restarted its sentence; even a transcript of only "।" cut it off.</dd></div>
+              <div><dt>Measured</dt><dd>194 false interruptions on 111 of 633 calls, every one making the agent repeat itself.</dd></div>
+              <div><dt>Fix</dt><dd>Interruptions need enough words and time, the agent carries on after false ones, and a hold mode covers "ek minute" in seven languages.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Calls with a false interruption">
+              <span class="k">Calls affected</span>
+              <div class="big"><b>17.5%</b><span>111 of 633 calls had a false interruption</span></div>
+              <div class="ba" aria-hidden="true"><div class="ba-row"><span>calls</span><div class="track"><i class="after" style="--w:17.5%"></i></div><span class="v">111</span></div></div>
+            </aside>
+          </div>
+          <div class="example" aria-label="Example of a backchannel">
+            <div class="row agent"><span class="who">Agent</span><span>Aapki EMI 2,425 rupaye 5 November se pending hai, aur late charges…</span></div>
+            <div class="row"><span class="who">Caller</span><span>haan haan</span></div>
+            <div class="row agent"><span class="who">Agent</span><span>…badhte ja rahe hain. Kya aap aaj payment kar payenge?</span></div>
+            <div class="note">"haan haan" is a backchannel, so the agent keeps going.</div>
+          </div>
+          <p class="mine"><b>My part</b>Found and measured the problem, and built the backchannel handling.</p>
+          <details class="deep">
+            <summary>Deep dive <small>every change</small></summary>
+            <div class="deep-body prose">
+              <ul>
+                <li><strong>A real interruption needs substance:</strong> enough words and enough time before the agent yields.</li>
+                <li><strong>No more repeating itself.</strong> On a false interruption the framework restarted the sentence from the top. Across 633 calls I found 194 false interruptions on 111 of them (17.5%), and every one made the agent repeat itself. Now it just carries on.</li>
+                <li><strong>Empty transcripts ignored.</strong> A transcript of only "।" was enough to cut the agent off.</li>
+                <li><strong>A hold mode.</strong> When a caller says "ek minute, dekh raha hoon", the agent goes quiet and ignores filler in seven languages until they say something real.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="case" id="c-watchdog">
+          <h3>Calls where the agent never heard the caller</h3>
+          <p class="sum">525 "silent" calls had partial transcripts but never a final one.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>Replies wait for a final transcript, which waits for the voice-activity model to detect end of speech.</dd></div>
+              <div><dt>Investigation</dt><dd>On muffled lines its confidence peaked at 0.18 against a 0.6 threshold, so it never fired.</dd></div>
+              <div><dt>Fix</dt><dd>I added a watchdog that commits held audio when end of speech doesn't arrive in time.</dd></div>
+              <div><dt>Result</dt><dd>8 finals instead of 1 on a replayed stuck call.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Longest silence on a replayed call">
+              <span class="k">Longest silence, replayed call</span>
+              <div class="big"><b>38 s → 4 s</b></div>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>before</span><div class="track"><i style="--w:100%"></i></div><span class="v">38 s</span></div>
+                <div class="ba-row"><span>after</span><div class="track"><i class="after" style="--w:10.5%"></i></div><span class="v">4 s</span></div>
+              </div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>When end-of-speech never comes</figcaption>
+            <ol>
+              <li><span>Caller audio</span></li>
+              <li><span>STT partials</span></li>
+              <li><span class="bad">VAD end-of-speech<small>peaks 0.18 / 0.6</small></span></li>
+              <li><span class="hl">Watchdog commits</span></li>
+              <li><span>Final transcript → LLM</span></li>
+            </ol>
+          </figure>
+          <details class="deep">
+            <summary>Deep dive <small>why the agent went silent</small></summary>
+            <div class="deep-body prose">
+              <p>The agent only replies when speech-to-text commits a final transcript, and that commit waits for the voice-activity model to say the caller stopped talking. On muffled lines the model's confidence peaked at 0.18 against a 0.6 threshold, so it never fired, and in 7 of 12 cases there was no voice event at all. The caller was talking and the agent sat in silence.</p>
+              <p>I added a watchdog that commits held audio when no end-of-speech arrives in time. Replaying a stuck call produced 8 finals instead of 1, and the longest silence went from 38 s to 4 s.</p>
+            </div>
+          </details>
+        </article>
+
+        <details class="also">
+          <summary>Also in this area <small>2 more</small></summary>
+          <ul>
+            <li><b>A local test bench for barge-in.</b><span>A LiveKit server in Docker playing scripted callers at the agent and scoring every interruption and delay. It showed the first interruption of a call took 1.3–2.1 s to stop the agent while later ones took 130–314 ms, which pointed at warm-up rather than tuning.</span></li>
+            <li><b>Screening assistants and carrier messages.</b><span>When a call-screening assistant asks who's calling, or a carrier plays a hold message, the agent waits instead of pitching a payment reminder to a machine.</span></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 05 TELEPHONY -->
+      <div class="area" id="telephony">
+        <div class="area-head">
+          <span class="kicker">06 · Telephony</span>
+          <h2>When the phone network misbehaves</h2>
+          <p>Most "the AI didn't work" reports are really the phone network. The answers are in SIP status codes, ring times and carrier behaviour.</p>
+        </div>
+
+        <article class="case" id="c-busy">
+          <h3>A carrier that said "busy" when it meant "too fast"</h3>
+          <p class="sum">One lender's calls were coming back "busy" within milliseconds, before any phone could have rung.</p>
+          <div class="case-grid wide">
+            <dl class="steps">
+              <div><dt>Investigation</dt><dd>From SIP logs, instant-reject rate per caller ID against dial rate: the 1600-series numbers Indian lenders must call from collapsed above about one call a second.</dd></div>
+              <div><dt>Fix</dt><dd>Those numbers dial at one call a second each, and the limiter, found to be per server, was made global.</dd></div>
+            </dl>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption>Calls instantly rejected as busy, by dial rate per number (calls a minute)</caption>
+              <thead><tr><th scope="col">Caller ID</th><th scope="col">&lt;30</th><th scope="col">30–59</th><th scope="col">60–119</th><th scope="col">120+</th></tr></thead>
+              <tbody>
+                <tr><th scope="row" style="text-align:left;font:inherit;color:inherit;text-transform:none;letter-spacing:0">Lender A, 1600 number</th><td class="heat" style="--v:4.5%">4.5%</td><td class="heat" style="--v:8.5%">8.5%</td><td class="heat" style="--v:45.8%">45.8%</td><td class="heat bad" style="--v:93.2%">93.2%</td></tr>
+                <tr><th scope="row" style="text-align:left;font:inherit;color:inherit;text-transform:none;letter-spacing:0">Lender B, 1600 number</th><td class="heat" style="--v:1.8%">1.8%</td><td class="heat" style="--v:1.7%">1.7%</td><td class="heat" style="--v:7.8%">7.8%</td><td class="heat bad" style="--v:98.8%">98.8%</td></tr>
+                <tr><th scope="row" style="text-align:left;font:inherit;color:inherit;text-transform:none;letter-spacing:0">Regular number (504k calls)</th><td class="heat" style="--v:4.6%">4.6%</td><td class="heat" style="--v:4.2%">4.2%</td><td class="heat" style="--v:3.2%">3.2%</td><td class="heat" style="--v:4.2%">4.2%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="deep">
+            <summary>Deep dive <small>matching calls to SIP logs</small></summary>
+            <div class="deep-body prose">
+              <p>I matched each call to its SIP logs, pulled out the caller ID it used, and compared how often calls were instantly rejected against how fast we were dialling from that number. Regular numbers didn't care. The special 1600-series numbers that Indian lenders are required to call from collapsed once we went above about one call a second, while the same borrowers connected fine on another route.</p>
+              <p>Those numbers now dial at one call a second each. A follow-up check caught that the rate limiter was per server, not global, so the real limit was about two a second, and fixed that too.</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="case" id="c-ring">
+          <h3>We were hanging up on 3 in 10 people who were about to answer</h3>
+          <p class="sum">The ring timeout had been cut to 18 seconds. Nobody had checked when people actually pick up.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Investigation</dt><dd>Traced the timeout's history (LiveKit's default is 3 minutes), raised it to 32 s, then measured when answered calls picked up.</dd></div>
+              <div><dt>Result</dt><dd>29% answered after 18 s: 15,558 calls the old setting would have cancelled while the phone was still ringing.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>More answered calls connect instead of being discarded mid-ring.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>Each is a chance at a right-party contact and a promise to pay. I don't claim a PTP uplift from this alone.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Ring timeout change">
+              <span class="k">Ring timeout</span>
+              <div class="big"><b>18 s → 32 s</b><span>29% of answers come after 18 s</span></div>
+            </aside>
+          </div>
+          <div class="chart">
+            <span class="cap">When answered calls picked up</span>
+            <div class="hist" role="img" aria-label="When answered calls picked up: 0 to 5 seconds 17 percent, 6 to 11 seconds 32 percent, 12 to 17 seconds 21 percent, 18 to 25 seconds 23 percent, 26 to 32 seconds 6 percent. The old cutoff was 18 seconds.">
+              <div class="hist-cols">
+                <div class="hist-col"><b>17%</b><i style="--h:53%"></i></div>
+                <div class="hist-col"><b>32%</b><i style="--h:100%"></i></div>
+                <div class="hist-col"><b>21%</b><i style="--h:66%"></i></div>
+                <div class="hist-col saved"><b>23%</b><i style="--h:72%"></i></div>
+                <div class="hist-col saved"><b>6%</b><i style="--h:19%"></i></div>
+                <div class="hist-cut"><span>old cutoff 18 s</span></div>
+              </div>
+              <div class="hist-axis"><span>0–5 s</span><span>6–11 s</span><span>12–17 s</span><span>18–25 s</span><span>26–32 s</span></div>
+            </div>
+          </div>
+                  <figure class="flow chain">
+            <figcaption>Impact chain <em>· the last step is an opportunity, not a measured uplift</em></figcaption>
+            <ol><li><span>Correct timeout</span></li><li><span>Fewer calls cut while ringing</span></li><li><span>More answered calls connect</span></li><li><span class="out">More collection conversations</span></li></ol>
+          </figure>
+        </article>
+
+        <details class="also">
+          <summary>Also in this area <small>4 more</small></summary>
+          <ul>
+            <li><b>Room creation stuck behind a 5-connection limit.</b><span>99.74% of LiveKit room creations finished under 715 ms, then a cliff up to 11.4 s with nothing in between, the signature of client-side queueing. The Java HTTP client allowed only 5 requests per host while the scheduler fired 50 at once. Raised it and bounded the timeouts.</span></li>
+            <li><b>"Connectivity dropped."</b><span>Showed it had really risen from about 4% to 7–9% failures, and that connect rates fall with every retry: 12.7% on the first attempt, 4.5% by the fifteenth, with 22.7k numbers dialled over 20 times without ever connecting.</span></li>
+            <li><b>Saying why a call failed.</b><span>Busy, declined, rate-limited by the carrier and rang out are now reported as different outcomes instead of all becoming "no answer", which led to an <a href="#open-source">upstream LiveKit change</a>.</span></li>
+            <li><b>Recordings that failed to start.</b><span>Followed recording failures through several causes, from 36% of starts failing down to 0.4%, and a timeout bug from 1,350 failures a day to 1.</span></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 06 RELIABILITY -->
+      <div class="area" id="reliability">
+        <div class="area-head">
+          <span class="kicker">07 · Reliability</span>
+          <h2>Keeping conversations alive when providers run out</h2>
+          <p>Every LLM provider has its own concurrency and rate limits. The product has to keep talking when one of them is saturated, and failures that don't look like failures have to be made visible.</p>
+        </div>
+
+        <article class="case" id="c-fallback">
+          <h3>An LLM fallback chain that was ending healthy calls</h3>
+          <p class="sum">Calls hung up with a "system error" went from 0.5–3% of answered calls to 8.5–14%.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Capacity</dt><dd>Our real LLM limit was about 40 requests in flight, not 300 a minute, so the dialler paces by live conversations, and each call has a chain of providers to fall through when one is saturated.</dd></div>
+              <div><dt>Investigation</dt><dd>An error inside the LLM fallback chain was treated as fatal, closing calls ~370 ms before the third provider answered.</dd></div>
+              <div><dt>Fix</dt><dd>Inner errors made recoverable; a 4× retry amplification removed so every provider error reaches the metrics.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>A provider hitting its limit no longer ends the call; the next provider answers.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>In one 30-minute window, 944 → 52 healthy conversations closed by mistake.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Healthy calls closed in a 30-minute window">
+              <span class="k">Healthy calls closed, 30 min</span>
+              <div class="big"><b>944 → 52</b></div>
+              <div class="ba" aria-hidden="true">
+                <div class="ba-row"><span>before</span><div class="track"><i style="--w:100%"></i></div><span class="v">944</span></div>
+                <div class="ba-row"><span>after</span><div class="track"><i class="after" style="--w:5.5%"></i></div><span class="v">52</span></div>
+              </div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>One reply, three providers</figcaption>
+            <ol>
+              <li><span class="bad">Provider 1 fails</span></li>
+              <li><span class="bad">Provider 2 fails</span></li>
+              <li><span class="hl">Provider 3 answers<small>call used to close ~370 ms before this</small></span></li>
+            </ol>
+          </figure>
+          <figure class="flow chain">
+            <figcaption>Impact chain <em></em></figcaption>
+            <ol><li><span>Provider limits tracked</span></li><li><span>Spare capacity used</span></li><li><span>Fewer model-related failures</span></li><li><span class="out">Conversations finish</span></li></ol>
+          </figure>
+          <details class="deep">
+            <summary>Deep dive <small>the fallback chain and the hidden retries</small></summary>
+            <div class="deep-body prose">
+              <p>Each call has a chain of LLM providers: if one fails, the next answers. But an error from a provider inside the chain was still being treated as fatal, so the call was closed about 370 ms after the request had already moved on to the third provider and was about to succeed. Making those inner errors recoverable fixed it: in one 30-minute window, calls closed this way went from 944 to 52.</p>
+              <p>A related bug made it invisible: one failure was being retried four times, so logs showed about 90,000 rate limits in a day while the dashboard showed none. I removed the retry amplification and made every provider error reach the metrics.</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="case" id="c-outcomes">
+          <h3>Not losing a single call outcome</h3>
+          <p class="sum">After every call, a model writes down what happened. When thousands of calls ended at once, many of those results vanished.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>Calls end in waves; on 18 November about 2,900 got no outcome because post-call analysis hit the LLM rate limit.</dd></div>
+              <div><dt>Fix</dt><dd>A backend queue: at most 15 in flight across all servers, retries after a pause, and an alert for anything that still fails.</dd></div>
+              <div><dt>Result</dt><dd>In a test, all 60 calls were sent exactly once.</dd></div>
+              <div class="bi"><dt>Business impact</dt><dd>Lenders get an outcome for every call (did the borrower promise to pay, and when), or an alert saying why not.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Analyses that gave up at the next peak">
+              <span class="k">Next peak</span>
+              <div class="big"><b>81 / 7,135</b><span>gave up, each reported and alerted, none silently lost</span></div>
+            </aside>
+          </div>
+          <figure class="flow">
+            <figcaption>After the call</figcaption>
+            <ol>
+              <li><span>Call ends</span></li>
+              <li><span class="hl">Backend queue<small>≤15 in flight, all servers</small></span></li>
+              <li><span>LLM analysis<small>retry after a pause</small></span></li>
+              <li><span>Outcome, or "analysis failed" + alert</span></li>
+            </ol>
+          </figure>
+          <details class="deep">
+            <summary>Deep dive <small>how the queue works</small></summary>
+            <div class="deep-body prose">
+              <p>Lenders care about one thing after a call: did the borrower promise to pay, and when? Calls end in waves, and each wave sent a burst of requests at the model, pushing it into its rate limit. On 18 November about 2,900 calls ended up with no outcome at all.</p>
+              <p>I moved the analysis into a queue in the backend. At most 15 run at once across all servers, failures retry after a pause, and anything that still fails is reported as "analysis failed" with an alert instead of disappearing. Calls handed to a human wait until the human leg ends so the analysis covers the whole conversation. In a test, all 60 calls were sent exactly once, and at the next peak only 81 of 7,135 analyses gave up.</p>
+            </div>
+          </details>
+        </article>
+
+        <details class="also">
+          <summary>Also in this area <small>3 more</small></summary>
+          <ul>
+            <li><b>A test for a race condition.</b><span>Call-ended webhooks could race the call's report. I wrote a CI test with a real Spring context and Redis, a fake S3 with random latency, a 2 MB prompt and 30 concurrent calls, so it can't come back.</span></li>
+            <li><b>Reports waiting for a recording that never came.</b><span>They now go out after a fixed wait: of 2,164 held webhooks, 2,153 were released in time.</span></li>
+            <li><b>Logs that cost less and leak nothing.</b><span>Cut about 15–17% of 58 GB a day of logs, masked phone numbers, kept transcripts out of logs, and turned off data retention at the speech-to-text providers.</span></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 08 OBSERVABILITY -->
+      <div class="area" id="observability">
+        <div class="area-head">
+          <span class="kicker">08 · Observability</span>
+          <h2>From "something is wrong" to "here's why"</h2>
+          <p><strong>Aggregate metrics tell us that something is wrong. Per-call observability tells us what went wrong, and why.</strong></p>
+        </div>
+
+        <article class="case" id="c-alerts">
+          <h3>Alerts on what the agent is doing, and an agent that investigates them</h3>
+          <p class="sum">Metric-based alerting into Slack at Ignosis and Microsoft Teams at Core Cognitics, so nobody has to sit watching dashboards.</p>
+          <div class="case-grid wide">
+            <dl class="steps">
+              <div><dt>Signals</dt><dd>Application and agent metrics in OpenTelemetry, not just server health: every STT, LLM, TTS and SIP request, the dial funnel and each limit, provider errors and fallbacks, workers at capacity, TTS cache hits and misses, and per-turn latency.</dd></div>
+              <div><dt>Delivery</dt><dd>Alerts land in the team's Slack or Teams channel with the metric that moved.</dd></div>
+              <div><dt>Investigation agent</dt><dd>An agent I built reads the related metrics and telemetry and reports which component is affected, when it started, which signals changed and the likely cause, so an engineer starts from context instead of correlating dashboards by hand.</dd></div>
+              <div class="pi"><dt>Impact</dt><dd>Less time between an anomaly and understanding it. I haven't measured MTTD or MTTR, so I don't quote them.</dd></div>
+            </dl>
+          </div>
+          <figure class="flow">
+            <figcaption>From anomaly to explanation</figcaption>
+            <ol>
+              <li><span>Agent and infra metrics</span></li>
+              <li><span>Alert rules</span></li>
+              <li><span>Slack / Teams</span></li>
+              <li><span class="hl">Investigation agent</span></li>
+              <li><span>Root-cause context</span></li>
+              <li><span>Engineer fixes</span></li>
+            </ol>
+          </figure>
+          <p class="mine"><b>My part</b>Built the alerting at both companies and the investigation agent.</p>
+        </article>
+
+        <article class="case" id="c-percall">
+          <h3>Per-call observability</h3>
+          <p class="sum">A voice call can fail in a dozen different places, and averages can't tell them apart.</p>
+          <div class="case-grid wide">
+            <dl class="steps">
+              <div><dt>Why</dt><dd>STT may miss the words, turn detection may cut the caller off, the LLM may spike or hit a rate limit, a tool may fail, TTS may be slow, the carrier may misbehave, a fallback may kick in, or the agent may end or transfer a call wrongly.</dd></div>
+              <div><dt>What we record</dt><dd>Every call's events in order (STT partials and finals, LLM requests and responses, TTS start and end, turn detection, hangup checks and the disposition), plus one record per reply joining turn detection, the model and speech synthesis with the providers' own request IDs. Each turn is marked as cached or live speech.</dd></div>
+              <div><dt>What it answers</dt><dd><ul class="qs"><li>At which stage did the call fail?</li><li>Was the latency STT, LLM or TTS?</li><li>Was a model rate-limited, or a fallback used?</li><li>Did the agent interrupt the customer?</li><li>Telephony or agent?</li><li>Why did this call get this disposition?</li></ul></dd></div>
+              <div class="pi"><dt>Example</dt><dd>The per-turn record showed the slow part wasn't the speech-to-text vendor (p95 413 ms) but our own wait for the end of the turn (p95 1,034 ms). <span class="ev m">Measured</span></dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="case" id="c-series">
+          <h3>Ten million time series</h3>
+          <p class="sum">Per-call detail belongs in traces, not in metric labels. A framework upgrade got that backwards and crashed our metrics pipeline.</p>
+          <div class="case-grid">
+            <dl class="steps">
+              <div><dt>Investigation</dt><dd>A LiveKit upgrade labelled every metric with the call's room and job ID: one metric went from 68 to about 2,500 series an hour.</dd></div>
+              <div><dt>Fix</dt><dd>I added OpenTelemetry views that keep only the labels we need.</dd></div>
+              <div><dt>Result</dt><dd>Zero per-call series in production.</dd></div>
+            </dl>
+            <aside class="metric" aria-label="Agent series with per-call labels">
+              <span class="k">Series with per-call labels</span>
+              <div class="big"><b>97,775 → 0</b><span>of 106,721 agent series</span></div>
+            </aside>
+          </div>
+        </article>
+      </div>
+
+      <!-- 09 CORE COGNITICS -->
+      <div class="area" id="healthcare">
+        <div class="area-head">
+          <span class="kicker">09 · Core Cognitics</span>
+          <h2>Medical voice agents that get things done</h2>
+          <p>Technical owner for voice agents at Naseem Healthcare, Burjeel and Microminder, from scoping with their teams to go-live and live support, on a multi-tenant platform serving 10k+ calls a day. The aim: an agent that books the appointment, not one that only chats.</p>
+        </div>
+
+        <article class="case" id="c-tools">
+          <h3>Client APIs an LLM can actually use</h3>
+          <p class="sum">Hospital systems weren't built for a language model to call. I put a layer in between that was.</p>
+          <div class="case-grid wide">
+            <dl class="steps">
+              <div><dt>Problem</dt><dd>Raw hospital APIs lead to wrong parameters, invented IDs and confusing errors read aloud to patients.</dd></div>
+              <div><dt>Engineering</dt><dd>Per-client wrappers exposing a few task-named tools that take only what a caller would say, served over MCP.</dd></div>
+              <div><dt>Result</dt><dd>A new client is a new set of tools for the same agent, in Arabic, Indic and European languages.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>The agent completes common tasks itself: find a doctor or service, check open slots, book, and look up an appointment.</dd></div>
+            </dl>
+          </div>
+          <details class="deep">
+            <summary>Deep dive <small>why raw APIs fail</small></summary>
+            <div class="deep-body prose">
+              <p>To book an appointment the agent has to work with the client's own systems: find the doctor, check open slots, find the patient, book. Each client exposed that through their own APIs with their own fields and quirks, and handing those raw to a model leads to wrong parameters, invented IDs and confusing errors read aloud to patients.</p>
+              <p>I built a wrapper for each client that turned their APIs into a small set of clear tools, each named for a task and taking only what a caller would actually say, with inputs checked before they reach the hospital and short answers the agent can repeat naturally. The tools were served over MCP, so the same agent could serve a new client by plugging in that client's tools, in Arabic, Indic and European languages, switching language mid-call.</p>
+            </div>
+          </details>
+                  <figure class="flow">
+            <figcaption>One booking</figcaption>
+            <ol>
+              <li><span>Caller</span></li>
+              <li><span>Voice agent</span></li>
+              <li><span class="hl">Tool layer (MCP)<small>find doctor · open slots · book · appointment info</small></span></li>
+              <li><span>Client's hospital APIs</span></li>
+            </ol>
+          </figure>
+        </article>
+
+        <article class="case" id="c-vpn">
+          <h3>Onboarding the first client over a VPN</h3>
+          <p class="sum">A client's calls lived on their own phone system on a UK SIP trunk. Our agents lived in the cloud.</p>
+          <div class="case-grid wide">
+            <dl class="steps">
+              <div><dt>Engineering</dt><dd>The client's PBX only talked to machines on their private network. I set up a VPN between our cloud and their network so our SIP servers could register with it, then debugged the telephony connection end to end until calls on their UK numbers reached our agent with clean audio both ways.</dd></div>
+              <div class="pi"><dt>Product impact</dt><dd>Got the client's environment connected and working for go-live, without asking them to change how their phone system was set up.</dd></div>
+            </dl>
+          </div>
+          <figure class="flow">
+            <figcaption>Call path</figcaption>
+            <ol>
+              <li><span>UK SIP trunk</span></li>
+              <li><span>Client PBX</span></li>
+              <li><span class="hl">VPN</span></li>
+              <li><span>Our SIP servers</span></li>
+              <li><span>Voice agent</span></li>
+            </ol>
+          </figure>
+                  <div class="wf">
+            <article>
+              <h4>Answers from retrieved knowledge</h4>
+              <p>A retrieval layer gives the agent basic knowledge to answer common questions from, instead of relying on the model alone. Information requests only, never clinical advice.</p>
+              <ol><li>Caller's question</li><li>Retrieve relevant knowledge</li><li>Grounded answer</li></ol>
+            </article>
+            <article>
+              <h4>Outbound follow-ups</h4>
+              <p>Outbound calling, so the product can reach patients for follow-ups instead of only answering incoming calls.</p>
+              <ol><li>Follow-up due</li><li>Agent calls the patient</li><li>Conversation, tools if needed</li></ol>
+            </article>
+            <article>
+              <h4>Handoff to a person</h4>
+              <p>When the agent can't understand or resolve a request, it transfers the caller to a human instead of ending the call, so a failed AI turn still leaves a next step.</p>
+              <ol><li>Agent can't resolve it</li><li>Recognises that</li><li>Transfers to a human</li><li>Caller keeps getting help</li></ol>
+            </article>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MORE -->
+    <section id="more" aria-labelledby="more-label">
+      <h2 class="sec-label" id="more-label">More</h2>
+      <div class="sec-head">
+        <span class="kicker">More</span>
+        <h2>Other things I've built, and how I work</h2>
+      </div>
+
+      <article class="ai-note">
+        <span class="kicker">AI-assisted engineering</span>
+        <h3>Coding agents for parallel investigation</h3>
+        <p>Debugging one voice call means reading five systems at once, so I use coding agents for the parts that parallelise. One coordinating Claude Code session hands work to subagents I wrote: an implementer on its own branch, a reviewer that reads the merge request like a teammate, a sandbox that proves a change against fake providers and simulated load, and a metrics agent for dashboards and alerts.</p>
+        <p>How I run production is written down as skills: trace a call across agent, backend and SIP logs; query Sentry, Grafana and ClickHouse; replay a prompt across several models before rollout. It's how experiments like the 600-call tagging comparison take an afternoon instead of a week.</p>
+      </article>
+
+      <div class="mini">
+        <article>
+          <span class="when">Ignosis AI</span>
+          <h3>One memory across app, phone and chat</h3>
+          <p>An acquisition agent where customers start in the app, continue on a call and finish in chat, fill forms with the agent, and confirm before money moves.</p>
+        </article>
+        <article>
+          <span class="when">Spark Venture 2024 · 1st place</span>
+          <h3>EduLex AI</h3>
+          <p>An AR Android app for dyslexic students aged 8–18, their parents and teachers: an AR character as an AI teacher powered by Hume.ai, real-time quiz generation, mini games, OCR, interview practice and a parents' dashboard, built on Flutter and FastAPI. Won first place and INR 1 lakh (about $1.2K) in funding.</p>
+        </article>
+        <article>
+          <span class="when">Side project</span>
+          <h3>Disaster Call Center</h3>
+          <p>A voice AI call centre for disaster response that answers in Indian languages, uses Llama 3 to triage urgency, and lets a human operator take over any call.</p>
+        </article>
+      </div>
+
+      <div class="facts">
+        <div>
+          <h3>Education</h3>
+          <p><strong>B.Tech, Computer Science</strong><br>APJ Abdul Kalam Technological University, Kerala · 2021 – 2025</p>
+          <p><strong>ACM ICPC Regionals 2022</strong> · top 150 teams</p>
+        </div>
+        <div>
+          <h3>Toolkit</h3>
+          <p>LiveKit Agents, SIP, Gemma, Deepgram, ElevenLabs, Sarvam, Smallest, OpenAI Realtime, Gemini Live, Pipecat, MCP · Python, TypeScript, Java, Spring Boot, FastAPI, React · PostgreSQL, Redis, ClickHouse · AWS ECS, Kubernetes, Helm, SageMaker, OpenTelemetry, Grafana, Sentry.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="contact" id="contact">
+      <h2>Building voice agents that have to work on real phone lines?</h2>
+      <p>I'd love to hear about it. The quickest way to reach me is <a href="mailto:athulkrishna8781@gmail.com">athulkrishna8781@gmail.com</a>.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:athulkrishna8781@gmail.com">Email me</a>
+        <a class="btn" href="Athul_Krishna_CV.pdf" download>Download CV</a>
+        <a class="btn" href="https://github.com/AKomplished-bug" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/athul-krishna-a-826146238/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script>
+var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Reveal blocks as they scroll in; bars grow, numbers count up, the sample call plays.
+(function () {
+  var els = document.querySelectorAll('.tile, .stat, .item, .pr, .case, .area-head, .chart, .mini article, .ai-note, .facts > div, .example, .metric');
+  function countUp(el) {
+    var target = +el.dataset.count, fmt = el.dataset.format, suf = el.dataset.suffix || '';
+    var show = function (v) { return (fmt === 'us' ? Math.round(v).toLocaleString('en-US') : Math.round(v)) + suf; };
+    if (calm) { el.textContent = show(target); return; }
+    var t0 = null, dur = 1400;
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = show(target * e);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if (!('IntersectionObserver' in window)) return;
+  els.forEach(function (el) { el.classList.add('reveal'); });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      el.classList.add('in');
+      if (el.classList.contains('example')) el.classList.add('play');
+      el.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+  els.forEach(function (el) { io.observe(el); });
+})();
+
+// A link that points inside a collapsed section opens it.
+(function () {
+  function openFor(hash) {
+    var t = hash && document.getElementById(hash.slice(1));
+    if (t && t.closest('details')) t.closest('details').open = true;
+  }
+  addEventListener('hashchange', function () { openFor(location.hash); });
+  openFor(location.hash);
+})();
+
+// Scroll progress.
+(function () {
+  var bar = document.getElementById('progress');
+  function update() {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+  }
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+})();
+
+// Theme toggle: system → light → dark.
+var themeChanged = [];
+(function () {
+  var btn = document.getElementById('theme'), label = document.getElementById('theme-label'), root = document.documentElement;
+  var order = ['system', 'light', 'dark'];
+  function current() { return root.getAttribute('data-theme') || 'system'; }
+  function paint() { label.textContent = current() === 'system' ? 'Auto' : current() === 'light' ? 'Light' : 'Dark'; }
+  btn.addEventListener('click', function () {
+    var next = order[(order.indexOf(current()) + 1) % order.length];
+    if (next === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', next);
+    try { if (next === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', next); } catch (e) {}
+    paint();
+    themeChanged.forEach(function (f) { f(); });
+  });
+  paint();
+})();
+
+// A small voice waveform that talks, pauses and listens, like a call.
+(function () {
+  var c = document.getElementById('wave');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d'), n = 34, w = c.width, h = c.height, gap = 3;
+  var bw = (w - gap * (n - 1)) / n;
+  function color() { return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f5bea'; }
+  var col = color();
+  function refresh() { col = color(); if (calm) draw(0); }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
+  themeChanged.push(refresh);
+  var visible = true;
+  document.addEventListener('visibilitychange', function () { visible = !document.hidden; if (visible && !calm) requestAnimationFrame(draw); });
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    var talk = (Math.sin(t / 2100) + 1) / 2;
+    for (var i = 0; i < n; i++) {
+      var x = i * (bw + gap);
+      var env = Math.sin(Math.PI * (i + 0.5) / n);
+      var v = calm ? 0.3 + 0.3 * Math.abs(Math.sin(i * 1.7)) * env :
+        0.1 + talk * env * (0.45 + 0.55 * Math.abs(Math.sin(t / 170 + i * 0.9) * Math.cos(t / 260 + i * 0.37)));
+      var bh = Math.max(3, v * h);
+      ctx.globalAlpha = 0.35 + 0.65 * env;
+      ctx.fillStyle = col;
+      var y = (h - bh) / 2, r = Math.min(bw / 2, 2);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, bw, bh, r); else ctx.rect(x, y, bw, bh);
+      ctx.fill();
+    }
+    if (!calm && visible) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+// Highlight the section in view.
+(function () {
+  var links = document.querySelectorAll('.nav a');
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting || !map[en.target.id]) return;
+      links.forEach(function (a) { a.classList.remove('active'); });
+      map[en.target.id].classList.add('active');
+      if (map[en.target.id].classList.contains('sub')) { map.work.classList.add('active'); }
+    });
+  }, { rootMargin: '-25% 0px -65% 0px' });
+  Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+})();
+</script>
+</body>
+</html>
